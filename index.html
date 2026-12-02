@@ -73,6 +73,10 @@ body.editing #edit-indicator{display:inline-block!important}
 .like-btn.liked{background:#ff5a5a;color:#fff}
 .like-count{color:#F5D67A;font-size:15px;font-weight:bold}
 .comment-btn{background:transparent;color:#FFD700;border:1.5px solid #FFD700;padding:9px 18px;border-radius:20px;font-weight:bold;font-size:15px;cursor:pointer}
+.audio-btn{background:#FFD700;color:#000;border:none;padding:9px 18px;border-radius:20px;font-weight:bold;font-size:15px;cursor:pointer}
+.audio-stop-btn{background:transparent;color:#FFD700;border:1.5px solid #FFD700;padding:9px 14px;border-radius:20px;font-weight:bold;font-size:15px;cursor:pointer}
+.audio-status{color:#F5D67A;font-size:13px;width:100%;padding-left:4px}
+
 .comment-area{padding:12px 18px 16px;background:#0A2A5E;border-top:1px solid #C9A227}
 .comment-list{margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
 .comment-item{background:#143A7A;padding:10px 12px;border-radius:8px;font-size:15px;line-height:1.5;word-break:break-word}
@@ -205,8 +209,65 @@ function loadPostsFromFirebase(){ try{ if(typeof db!=='undefined' && db){ db.col
 function renderPosts(){let area=document.getElementById('posts-area');if(!area)return;let posts=getPosts();if(currentSheet!=='nimma'){area.innerHTML='';return;}if(posts.length===0){cachedPosts=[{img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]}];posts=cachedPosts;savePostsDirect(posts);}
 area.innerHTML='';posts.forEach(function(p,i){let div=document.createElement('div');div.className='post-box';div.dataset.dt=p.dt;div.dataset.idx=i;
 let commentsHtml=(p.comments||[]).map(function(c){return '<div class="comment-item">'+escapeHtml(c.text)+'<small>'+fmtDateTime(c.dt)+'</small></div>';}).join('');
-div.innerHTML='<img class="post-img" src="'+(p.img||'')+'" style="display:'+(p.img?'block':'none')+'"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="true">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
+div.innerHTML='<img class="post-img" src="'+(p.img||'')+'" style="display:'+(p.img?'block':'none')+'"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="true">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button><button class="audio-btn" type="button" onclick="speakPost('+i+')">🔊 ಬರಹ ಕೇಳಿ</button><button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button><button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button><span class="audio-status" id="audio-status-'+i+'" aria-live="polite"></span></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
 area.appendChild(div);});}
+
+// Kannada text-to-speech for each post. Uses the browser's built-in speech engine.
+let activePostAudioIndex = -1;
+function getPostPlainText(postHtml){
+  let holder = document.createElement('div');
+  holder.innerHTML = postHtml || '';
+  holder.querySelectorAll('script,style').forEach(function(el){el.remove();});
+  return (holder.innerText || holder.textContent || '').replace(/\s+/g,' ').trim();
+}
+function setPostAudioStatus(index, message){
+  let status = document.getElementById('audio-status-' + index);
+  if(status) status.textContent = message;
+}
+function speakPost(index){
+  if(!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)){
+    alert('ಈ Browser ನಲ್ಲಿ Audio ಓದುವ ಸೌಲಭ್ಯ ಲಭ್ಯವಿಲ್ಲ. Chrome ಅಥವಾ Edge ಬಳಸಿ.');
+    return;
+  }
+  let posts = getPosts();
+  if(!posts[index]) return;
+  let text = getPostPlainText(posts[index].text);
+  if(!text){
+    alert('ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಓದಲು ಬರಹ ಇಲ್ಲ.');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  activePostAudioIndex = index;
+  let utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'kn-IN';
+  utterance.rate = 0.9;
+  utterance.pitch = 1;
+  let voices = window.speechSynthesis.getVoices();
+  let kannadaVoice = voices.find(function(v){return /^kn([-_]|$)/i.test(v.lang);});
+  if(kannadaVoice) utterance.voice = kannadaVoice;
+  utterance.onstart = function(){setPostAudioStatus(index, '🔊 ಓದುತ್ತಿದೆ…');};
+  utterance.onend = function(){setPostAudioStatus(index, 'ಓದುವುದು ಮುಗಿದಿದೆ');};
+  utterance.onerror = function(){
+    setPostAudioStatus(index, 'Audio ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+  };
+  window.speechSynthesis.speak(utterance);
+}
+function pausePostAudio(){
+  if(!('speechSynthesis' in window)) return;
+  if(window.speechSynthesis.speaking && !window.speechSynthesis.paused){
+    window.speechSynthesis.pause();
+    if(activePostAudioIndex >= 0) setPostAudioStatus(activePostAudioIndex, '⏸ ನಿಲ್ಲಿಸಲಾಗಿದೆ');
+  } else if(window.speechSynthesis.paused){
+    window.speechSynthesis.resume();
+    if(activePostAudioIndex >= 0) setPostAudioStatus(activePostAudioIndex, '🔊 ಮತ್ತೆ ಓದುತ್ತಿದೆ…');
+  }
+}
+function stopPostAudio(){
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if(activePostAudioIndex >= 0) setPostAudioStatus(activePostAudioIndex, 'ನಿಲ್ಲಿಸಲಾಗಿದೆ');
+  activePostAudioIndex = -1;
+}
+
 function toggleLike(i,btn){let posts=getPosts();if(!posts[i])return;if(posts[i].liked){posts[i].liked=false;posts[i].likes=Math.max(0,(posts[i].likes||0)-1);}else{posts[i].liked=true;posts[i].likes=(posts[i].likes||0)+1;}savePostsDirect(posts);renderPosts();}
 function focusComment(i){let inp=document.getElementById('comment-input-'+i);if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'});}}
 function addComment(i){let inp=document.getElementById('comment-input-'+i);if(!inp)return;let txt=inp.value.trim();if(!txt)return;let posts=getPosts();if(!posts[i])return;posts[i].comments.push({text:txt,dt:new Date().toISOString()});savePostsDirect(posts);renderPosts();}
@@ -228,7 +289,7 @@ document.getElementById('sheetFileInput').addEventListener('change', function(e)
 function exitEdit(){ try{ saveAllSilent(); stopPassTimer(); forceNormalView(); }catch(err){ forceNormalView(); } }
 function saveAllSilent(){let was=isEditing();savePosts();forceNormalView();try{localStorage.setItem('one-sheet-save',document.body.innerHTML);}catch(err){}if(was){enableEditMode();}}
 function saveAll(){let was=isEditing();savePosts();forceNormalView();try{localStorage.setItem('one-sheet-save',document.body.innerHTML);localStorage.setItem('contact-html',document.getElementById('contact-block').innerHTML);}catch(err){}if(was){enableEditMode();}}
-document.addEventListener('click',function(e){if(isEditing()){let b=e.target.closest('button');if(b&&!b.closest('#edit-bar')&&b.id!=='float-save'&&!b.classList.contains('edit-inside-btn')&&!b.classList.contains('back-btn')&&!b.classList.contains('sheet-photo-btn')&&!b.classList.contains('del-photo-btn')&&!b.classList.contains('corner-del')&&!b.classList.contains('del-post-photo-btn')&&!b.classList.contains('add-post-btn')&&!b.classList.contains('add-post-btn-bottom')&&!b.classList.contains('del-post-btn')&&!b.classList.contains('like-btn')&&!b.classList.contains('comment-btn')&&!b.classList.contains('comment-post-btn')){e.stopPropagation();e.preventDefault();}}},true);
+document.addEventListener('click',function(e){if(isEditing()){let b=e.target.closest('button');if(b&&!b.closest('#edit-bar')&&b.id!=='float-save'&&!b.classList.contains('edit-inside-btn')&&!b.classList.contains('back-btn')&&!b.classList.contains('sheet-photo-btn')&&!b.classList.contains('del-photo-btn')&&!b.classList.contains('corner-del')&&!b.classList.contains('del-post-photo-btn')&&!b.classList.contains('add-post-btn')&&!b.classList.contains('add-post-btn-bottom')&&!b.classList.contains('del-post-btn')&&!b.classList.contains('like-btn')&&!b.classList.contains('comment-btn')&&!b.classList.contains('comment-post-btn')&&!b.classList.contains('audio-btn')&&!b.classList.contains('audio-stop-btn')){e.stopPropagation();e.preventDefault();}}},true);
 forceNormalView();loadCornerPhoto();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
