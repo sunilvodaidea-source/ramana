@@ -27,9 +27,9 @@ footer{padding:14px;font-size:15px}
 .full-top b{color:#FFD700;font-size:19px}.back-btn{background:#E8D9A8;color:#000;border:none;padding:9px 18px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:15px}
 .edit-inside-btn{background:#FFD700;color:#000;border:none;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:15px}
 .full-title{text-align:center;padding:25px 20px 5px}.full-title h1{font-size:32px;margin:0;outline:none}.full-title p{color:#F5D67A;font-size:16px}
-.sheet-photo-wrap{margin:18px 20px 0;border:1px solid #C9A227;border-radius:8px;background:#000;overflow:hidden}
-.sheet-photo-wrap img{width:100%;height:auto;max-height:420px;object-fit:contain;display:none;background:#000;cursor:pointer}
-.sheet-photo-empty{background:#000;height:85px;display:block}
+.sheet-photo-wrap{margin:18px 20px 0;border:0;border-radius:8px;background:transparent;overflow:hidden}
+.sheet-photo-wrap img{width:100%;height:auto;max-height:420px;object-fit:contain;display:none;background:transparent;cursor:pointer}
+.sheet-photo-empty{display:none!important;height:0!important;background:transparent!important}
 .sheet-photo-btns{padding:18px 10px;background:#0E2F66;text-align:center}
 .sheet-photo-btn{background:#FFD700;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:bold;font-size:16px;cursor:pointer;margin:4px}
 .del-photo-btn{background:#ff4444!important;color:#fff!important}
@@ -106,6 +106,85 @@ body.editing .del-post-photo-btn{display:inline-block}
   .comment-row{flex-direction:column}
   .comment-post-btn{width:100%}
 }
+
+/* --- Robert Adams-inspired single-page layout --- */
+:root{--page-bg:#fff;--ink:#202122;--line:#dedede;--blue:#1a4fc0;--gold:#f9e8a8}
+body{background:var(--page-bg)!important;color:var(--ink)!important}
+header{position:sticky;top:0;z-index:500;background:#f5f5f5!important;color:#202122!important;border-bottom:1px solid #ddd;padding:10px 16px;min-height:48px}
+header b{font-size:18px;color:#202122}
+header nav{margin-left:auto}
+header nav .nav-btn{display:none!important}
+header nav .nav-btn:last-child{display:inline-block!important;background:#1a4fc0!important;color:#fff!important;border:0!important;border-radius:20px!important;padding:7px 13px!important}
+#single-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 290px;gap:14px;max-width:1360px;margin:0 auto;padding:12px 8px;align-items:start}
+#single-left{width:100%;border:1px solid #ddd;background:#f9f9f9;padding:14px 8px;text-align:center;line-height:1.8;font-size:14px}
+#single-center{min-width:0}
+#home{margin:0 0 12px;background:#fff}
+.hero{padding:10px 12px 14px!important;text-align:center!important}
+.hero .star{font-size:28px!important;color:#c9a227}
+.hero h1{font-size:30px!important;color:#202122!important;margin:6px 0!important}
+.hero p{font-size:16px!important;color:#555!important;margin:4px 0 8px!important}
+#full-page{position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;background:#fff!important;color:#202122!important;z-index:auto!important;display:block!important;overflow:visible!important;padding:0!important}
+#full-page.open{display:block!important}
+.full-top,.full-title,.full-save,.editor,footer{display:none!important}
+#posts-area{display:block!important;margin:0!important;text-align:left!important}
+.post-box{background:#fff!important;border:1px solid #ddd!important;border-radius:4px!important;margin:0 0 18px!important;padding:0!important;overflow:hidden}
+.post-text{background:#fff!important;color:#202122!important;padding:15px!important;min-height:65px;font-size:17px!important;line-height:1.9!important;outline:none}
+.post-date{color:#666!important;padding:5px 14px!important;font-size:12px!important}
+.post-img{max-width:100%;max-height:500px;object-fit:contain;background:#f7f7f7}
+.like-bar{display:flex!important;gap:8px;flex-wrap:wrap;padding:10px 12px!important;border-top:1px solid #eee!important;background:#fff!important}
+.like-btn,.comment-btn,.audio-btn,.audio-stop-btn{border-radius:20px!important;padding:8px 11px!important;font-size:13px!important}
+.comment-area{background:#fafafa!important;padding:10px 12px!important}
+.comment-item{background:#f1f3f5!important;color:#202122!important}
+.comment-item small{color:#666!important}
+.comment-input{border:1px solid #ccc!important}
+.comment-post-btn{background:#1a4fc0!important;color:#fff!important}
+.post-btns{display:none!important;padding:8px 12px}
+body.editing .post-btns{display:block!important}
+.add-post-btn,.add-post-btn-bottom{display:none!important;width:100%!important;margin:10px 0!important;background:#1a4fc0!important;color:#fff!important;border-radius:10px!important}
+body.editing .add-post-btn,body.editing .add-post-btn-bottom{display:block!important}
+#single-right{width:100%;border:1px solid #ddd;background:#fff}
+#single-right .r-head{background:#f9e8a8;color:#202122;text-align:center;padding:9px;font-weight:bold}
+#single-right .photo-box{height:270px;background:#ededed;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#single-right .photo-box .corner-photo-wrap{position:relative!important;inset:auto!important;width:100%!important;height:270px!important;border:0!important;border-radius:0!important;background:#ededed!important;margin:0!important}
+#single-right .photo-box .corner-photo-wrap img{display:block!important;width:100%;height:100%;object-fit:contain!important}
+#single-right .r-table{width:100%;border-collapse:collapse;font-size:13.5px}
+#single-right .r-table td{padding:8px;vertical-align:top}
+#edit-bar{position:sticky!important;top:48px!important;z-index:450!important}
+#float-save{z-index:460!important}
+@media(max-width:800px){
+ #single-layout{grid-template-columns:minmax(0,1fr);gap:10px;padding:8px 10px}
+ #single-left{order:3}
+ #single-center{order:1}
+ #single-right{order:2;max-width:100%}
+ #single-right .photo-box{height:220px}
+ #single-right .photo-box .corner-photo-wrap{height:220px!important}
+ .hero h1{font-size:25px!important}
+ .post-text{font-size:16px!important}
+ header{padding:8px 12px!important}
+}
+
+
+/* Soft pastel colors for the red and yellow action buttons */
+.like-btn,.audio-btn,.sheet-photo-btn,.edit-inside-btn,.gmail-btn{background:#fff4c7!important;color:#594719!important;border:1px solid #f0dfa0!important}
+.like-btn.liked,.del-photo-btn,.del-post-btn,.del-post-photo-btn,.corner-del,#delContactBtn{background:#fde2e2!important;color:#8b3434!important;border:1px solid #f3c3c3!important}
+.like-btn:hover,.audio-btn:hover,.sheet-photo-btn:hover,.edit-inside-btn:hover{filter:brightness(.98)}
+
+
+/* Admin-only authoring and photo controls */
+#photoWrap .sheet-photo-btns,
+#typeBtn,
+body:not(.editing) .full-edit:empty {
+  display: none !important;
+}
+body.editing #photoWrap .sheet-photo-btns,
+body.editing #typeBtn {
+  display: block !important;
+}
+body:not(.editing) .full-edit {
+  cursor: default !important;
+  outline: none !important;
+}
+
 </style>
 </head>
 <body>
@@ -159,7 +238,7 @@ body.editing .del-post-photo-btn{display:inline-block}
 <br><button class="save-btn" type="button" onclick="saveSheet()"><span data-edit>save</span></button><p id="sheet-msg" style="color:#90FF90"><span data-edit></span></p></div>
 </div>
 <script>
-let currentSheet='';let titles={'nimma':'ನಿಮ್ಮ ಪೋಸ್ಟ್','samparka':'ಸಂಪರ್ಕ','bodhane':'ನಿಮ್ಮ ಬರಹ / ಪೋಸ್ಟ್ / ಫೋಟೋಸ್','jeevana':'ಜೀವನಚರಿತ್ರೆ','grantha':'ನೀವು ಓದಿದ ಪುಸ್ತಕ / ಗ್ರಂಥಗಳು','chitra':'ಚಿತ್ರಗಳು','video':'ವೀಡಿಯೋ ವೀಕ್ಷಿಸಿ'};
+let currentSheet='nimma';let titles={'nimma':'ನಿಮ್ಮ ಪೋಸ್ಟ್','samparka':'ಸಂಪರ್ಕ','bodhane':'ನಿಮ್ಮ ಬರಹ / ಪೋಸ್ಟ್ / ಫೋಟೋಸ್','jeevana':'ಜೀವನಚರಿತ್ರೆ','grantha':'ನೀವು ಓದಿದ ಪುಸ್ತಕ / ಗ್ರಂಥಗಳು','chitra':'ಚಿತ್ರಗಳು','video':'ವೀಡಿಯೋ ವೀಕ್ಷಿಸಿ'};
 let passStart=0;let passTimer=null;let passCount=null;let PASS_LIMIT=900;
 let currentPostIdx=-1;
 function isEditing(){return document.body.classList.contains('editing');}
@@ -168,7 +247,7 @@ function fmt(s){let m=Math.floor(s/60);let sec=s%60;return m+":"+(sec<10?"0"+sec
 function fmtDateTime(d){let dd=new Date(d);let day=String(dd.getDate()).padStart(2,'0');let mo=String(dd.getMonth()+1).padStart(2,'0');let y=dd.getFullYear();let h=dd.getHours();let ap=h>=12?'PM':'AM';let hh=h%12||12;let mm=String(dd.getMinutes()).padStart(2,'0');return day+'-'+mo+'-'+y+', '+hh+':'+mm+' '+ap;}
 function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function resetPassTimerOnActivity(){if(!isEditing())return;startPassTimer();}
-function showAddBtns(){let show=(currentSheet==='nimma');document.getElementById('addPostBtn').style.display=show?'block':'none';document.getElementById('addPostBtnBottom').style.display=show?'block':'none';}
+function showAddBtns(){let show=(currentSheet==='nimma' && isEditing());document.getElementById('addPostBtn').style.display=show?'block':'none';document.getElementById('addPostBtnBottom').style.display=show?'block':'none';}
 function forceNormalView(){document.body.classList.remove('editing');let eb=document.getElementById('edit-bar');if(eb)eb.style.display='none';let fs=document.getElementById('float-save');if(fs)fs.style.display='none';let dc=document.getElementById('delContactBtn');if(dc)dc.style.display='none';showAddBtns();document.querySelectorAll('[data-edit]').forEach(e=>{if(e.closest('#sheet-title') && isOpenSheet()){e.contentEditable=true;}else{e.contentEditable=false;}});if(isOpenSheet()){document.getElementById('sheet-text').contentEditable=true;}else if(currentSheet==='samparka'){document.getElementById('sheet-text').contentEditable=false;}else{document.getElementById('sheet-text').contentEditable=true;}renderPosts();}
 function handleLinkClick(e,a){if(isEditing()){e.preventDefault();return false;}return true;}
 function navGo(key){if(isEditing()){return;}if(key=='home'){goHome();return;}openSheet(key);}
@@ -186,7 +265,7 @@ function loadCornerPhoto(){
   if(img && img.getAttribute('src')){ img.style.display='block'; if(empty) empty.style.display='none'; }
   else { if(img) img.style.display='none'; if(empty) empty.style.display='flex'; }
 }
-function pickCornerPhoto(){ document.getElementById('cornerFileInput').click(); }
+function pickCornerPhoto(){if(!isEditing())return; document.getElementById('cornerFileInput').click(); }
 function deleteCornerPhoto(){ if(!isEditing()) return; if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return; try{ localStorage.removeItem('cornerPhoto'); }catch(e){} loadCornerPhoto(); }
 document.getElementById('cornerFileInput').addEventListener('change', function(e){
   let f = e.target.files[0]; if(!f) return;
@@ -204,12 +283,22 @@ function focusTyping(){if(currentSheet==='samparka')return;if(currentSheet==='ni
 let cachedPosts = [];
 function getPosts(){ return cachedPosts; }
 function savePosts(){try{let els=document.querySelectorAll('.post-text');let ps=getPosts();els.forEach((el,i)=>{if(ps[i])ps[i].text=el.innerHTML;});localStorage.setItem('posts',JSON.stringify(getPosts()));savePostsDirect(getPosts());}catch(e){}}
-function savePostsDirect(posts){try{if(typeof db!=='undefined' && db){db.collection('site').doc('nimma-posts').set({posts:posts});}}catch(e){}}
-function loadPostsFromFirebase(){ try{ if(typeof db!=='undefined' && db){ db.collection('site').doc('nimma-posts').onSnapshot(function(doc){ try{ if(doc && doc.exists){ var d = doc.data(); if(d && d.posts){ cachedPosts = d.posts; renderPosts(); } } }catch(e){} }); } }catch(e){} }
-function renderPosts(){let area=document.getElementById('posts-area');if(!area)return;let posts=getPosts();if(currentSheet!=='nimma'){area.innerHTML='';return;}if(posts.length===0){cachedPosts=[{img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]}];posts=cachedPosts;savePostsDirect(posts);}
+function savePostsDirect(posts){
+  // Save only the supplied posts. Never create an automatic blank post.
+  try{if(typeof db!=='undefined' && db){return db.collection('site').doc('nimma-posts').set({posts:posts});}}catch(e){console.error('Post save failed:',e);}
+}
+function loadPostsFromFirebase(){
+  try{if(typeof db!=='undefined' && db){
+    db.collection('site').doc('nimma-posts').onSnapshot(function(doc){
+      try{var d=(doc && doc.exists)?doc.data():null;cachedPosts=(d && Array.isArray(d.posts))?d.posts:[];renderPosts();}
+      catch(e){console.error('Post load failed:',e);}
+    },function(error){console.error('Post listener failed:',error);});
+  }}catch(e){console.error('Firebase listener setup failed:',e);}
+}
+function renderPosts(){let area=document.getElementById('posts-area');if(!area)return;let posts=getPosts();if(currentSheet!=='nimma'){area.innerHTML='';return;}
 area.innerHTML='';posts.forEach(function(p,i){let div=document.createElement('div');div.className='post-box';div.dataset.dt=p.dt;div.dataset.idx=i;
 let commentsHtml=(p.comments||[]).map(function(c){return '<div class="comment-item">'+escapeHtml(c.text)+'<small>'+fmtDateTime(c.dt)+'</small></div>';}).join('');
-div.innerHTML='<img class="post-img" src="'+(p.img||'')+'" style="display:'+(p.img?'block':'none')+'"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="true">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button><button class="audio-btn" type="button" onclick="speakPost('+i+')">🔊 ಬರಹ ಕೇಳಿ</button><button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button><button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button><span class="audio-status" id="audio-status-'+i+'" aria-live="polite"></span></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
+div.innerHTML='<img class="post-img" src="'+(p.img||'')+'" style="display:'+(p.img?'block':'none')+'"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="'+isEditing()+'">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button><button class="audio-btn" type="button" onclick="speakPost('+i+')">🔊 ಬರಹ ಕೇಳಿ</button><button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button><button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button><span class="audio-status" id="audio-status-'+i+'" aria-live="polite"></span></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
 area.appendChild(div);});}
 
 // Kannada text-to-speech for each post. Uses the browser's built-in speech engine.
@@ -271,7 +360,32 @@ function stopPostAudio(){
 function toggleLike(i,btn){let posts=getPosts();if(!posts[i])return;if(posts[i].liked){posts[i].liked=false;posts[i].likes=Math.max(0,(posts[i].likes||0)-1);}else{posts[i].liked=true;posts[i].likes=(posts[i].likes||0)+1;}savePostsDirect(posts);renderPosts();}
 function focusComment(i){let inp=document.getElementById('comment-input-'+i);if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'});}}
 function addComment(i){let inp=document.getElementById('comment-input-'+i);if(!inp)return;let txt=inp.value.trim();if(!txt)return;let posts=getPosts();if(!posts[i])return;posts[i].comments.push({text:txt,dt:new Date().toISOString()});savePostsDirect(posts);renderPosts();}
-function addPost(){let posts=getPosts();posts.push({img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]});savePostsDirect(posts);renderPosts();setTimeout(function(){let els=document.querySelectorAll('.post-box');if(els.length)els[els.length-1].scrollIntoView({behavior:'smooth',block:'start'});let txts=document.querySelectorAll('.post-text');if(txts.length)txts[txts.length-1].focus();},100);}
+let addPostInProgress=false;
+async function addPost(){
+  if(!isEditing() || currentSheet!=='nimma' || addPostInProgress)return;
+  if(typeof db==='undefined' || !db){alert('Firebase ಸಂಪರ್ಕ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');return;}
+  addPostInProgress=true;
+  let buttons=[document.getElementById('addPostBtn'),document.getElementById('addPostBtnBottom')].filter(Boolean);
+  buttons.forEach(function(b){b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='ಸೇರಿಸಲಾಗುತ್ತಿದೆ…';});
+  // Create one stable ID and use a Firestore transaction so a repeated click/retry
+  // cannot append the same new post twice.
+  let postId=(window.crypto && crypto.randomUUID)?crypto.randomUUID():('p-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+  let newPost={id:postId,img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]};
+  try{
+    let ref=db.collection('site').doc('nimma-posts');
+    let finalPosts=await db.runTransaction(async function(tx){
+      let snap=await tx.get(ref);
+      let data=snap.exists?snap.data():{};
+      let current=(data && Array.isArray(data.posts))?data.posts:[];
+      if(!current.some(function(p){return p && p.id===postId;}))current.push(newPost);
+      tx.set(ref,{posts:current});
+      return current;
+    });
+    cachedPosts=finalPosts;renderPosts();
+    setTimeout(function(){let els=document.querySelectorAll('.post-box');if(els.length)els[els.length-1].scrollIntoView({behavior:'smooth',block:'start'});let txts=document.querySelectorAll('.post-text');if(txts.length)txts[txts.length-1].focus();},150);
+  }catch(e){console.error('Add post failed:',e);alert('ಪೋಸ್ಟ್ ಸೇರಿಸಲಾಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');}
+  finally{addPostInProgress=false;buttons.forEach(function(b){b.disabled=false;b.textContent=b.dataset.oldText||'+ Add Post';});}
+}
 function deletePost(i){if(!isEditing())return;if(!confirm('ಈ Post Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();posts.splice(i,1);savePostsDirect(posts);renderPosts();}
 function deletePostPhoto(i){if(!isEditing())return;if(!confirm('ಈ Photo Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();if(posts[i]){posts[i].img='';savePostsDirect(posts);renderPosts();}}
 function pickPostPhoto(i){currentPostIdx=i;if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('postFileInput');inp.value='';inp.click();}
@@ -280,7 +394,7 @@ function openSheet(key){currentSheet=key;try{let t=localStorage.getItem('sheet-t
 function closeSheet(){let fp=document.getElementById('full-page');fp.classList.remove('open');fp.style.display='none';document.body.style.overflow='';}
 function saveSheet(){if(currentSheet==='nimma'){savePosts();document.getElementById('sheet-msg').innerHTML='Saved';return;}if(currentSheet==='samparka'&&!isEditing())return;try{localStorage.setItem('sheet-'+currentSheet,document.getElementById('sheet-text').innerHTML);let st=document.querySelector('#sheet-title [data-edit]');localStorage.setItem('sheet-title-'+currentSheet,st?st.innerText:document.getElementById('sheet-title').innerText);if(isEditing())localStorage.setItem('contact-html',document.getElementById('contact-block').innerHTML);}catch(err){}document.getElementById('sheet-msg').innerHTML='Saved';}
 function loadSheetPhoto(){let d='';try{d=localStorage.getItem('sheet-photo-'+currentSheet)||'';}catch(err){d='';}let img=document.getElementById('sheet-photo');let empty=document.getElementById('sheet-photo-empty');if(d){img.src=d;img.style.display='block';empty.style.display='none';}else{img.src='';img.style.display='none';empty.style.display='block';}}
-function pickSheetPhoto(){if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('sheetFileInput');inp.value='';inp.click();}
+function pickSheetPhoto(){if(!isEditing())return;let inp=document.getElementById('sheetFileInput');inp.value='';inp.click();}
 function deleteSheetPhoto(){if(!isEditing()) return;if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return;try{ localStorage.removeItem('sheet-photo-'+currentSheet); }catch(e){} loadSheetPhoto();}
 document.getElementById('sheetFileInput').addEventListener('change', function(e){
   let f=e.target.files[0]; if(!f) return; if(!currentSheet) return;
@@ -318,5 +432,27 @@ function openSamparka(){ askPassword('samparka'); }
 async function googleLogin(){
 try{ var provider = new firebase.auth.GoogleAuthProvider(); await firebase.auth().signInWithPopup(provider); alert("Login Success ! Edit Open "); enableEditMode(); } catch(e){ alert("Login Error: " + e.message); }
 }
+</script>
+
+<script>
+(function(){
+  function buildSinglePage(){
+    if(document.getElementById('single-layout')) return;
+    var home=document.getElementById('home'), full=document.getElementById('full-page');
+    if(!home || !full) return;
+    var layout=document.createElement('main'); layout.id='single-layout';
+    var left=document.createElement('aside'); left.id='single-left';
+    left.innerHTML='<div style="background:#f9e8a8;padding:9px;margin:-14px -8px 12px;font-weight:bold">ಸಂಪಾದಕರು</div><div style="font-weight:bold;line-height:1.7">ವೆಬ್ ಪೇಜ್ ಸಂಪಾದಕರು :<br>ಚಿನ್ವತ (ಸುನಿಲ್)</div><p style="overflow-wrap:anywhere;margin:10px 0 0">Mail ID: <a href="mailto:sunilvodaidea@gmail.com" style="color:#1a4fc0">sunilvodaidea@gmail.com</a></p>';
+    var center=document.createElement('section'); center.id='single-center';
+    var right=document.createElement('aside'); right.id='single-right';
+    right.innerHTML='<div class="r-head">ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ</div><div class="photo-box"></div><table class="r-table"><tr><td><b>ಜನನ</b></td><td>30 ಡಿಸೆಂಬರ್ 1879<br>ತಿರುಚುಳಿ, ತಮಿಳುನಾಡು</td></tr><tr><td><b>ಮಹಾಸಮಾಧಿ</b></td><td>14 ಏಪ್ರಿಲ್ 1950<br>ತಿರುವಣ್ಣಾಮಲೈ</td></tr><tr><td><b>ಆಶ್ರಮ</b></td><td>ಶ್ರೀ ರಮಣಾಶ್ರಮ, ಅರುಣಾಚಲ</td></tr></table>';
+    home.parentNode.insertBefore(layout,home); layout.appendChild(left); layout.appendChild(center); layout.appendChild(right); center.appendChild(home); center.appendChild(full);
+    var photo=document.getElementById('cornerWrap'), box=right.querySelector('.photo-box'); if(photo && box) box.appendChild(photo);
+    var copyright=document.createElement('footer'); copyright.id='single-copyright'; copyright.textContent='© 2026 ಚಿನ್ವತ ಶ್ರೀ ರಮಣ ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ'; copyright.style.cssText='display:block!important;text-align:center;padding:15px 8px;color:#666;font-size:13px;border-top:1px solid #eee;margin-top:12px'; center.appendChild(copyright);
+    var styleFix=document.createElement('style'); styleFix.textContent='#single-copyright{display:block!important}'; document.head.appendChild(styleFix);
+    currentSheet='nimma'; if(typeof renderPosts==='function') renderPosts();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',buildSinglePage); else buildSinglePage();
+})();
 </script>
 </html>
