@@ -179,12 +179,25 @@ async function loadMegaPhoto(link, imgEl){
 }
 async function addMegaLink(){
   let link = prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
-  if(!link) return; link=link.trim();
-  let img=document.getElementById('sheet-photo');
-  let empty=document.getElementById('sheet-photo-empty');
+  if(!link) return;
+
+  link = link.trim();
+
+  try{
+    localStorage.setItem(
+      'sheet-photo-mega-' + currentSheet,
+      link
+    );
+  }catch(e){}
+
+  let img = document.getElementById('sheet-photo');
+  let empty = document.getElementById('sheet-photo-empty');
+
   if(empty) empty.style.display='none';
-  let ok=await loadMegaPhoto(link, img);
-  if(ok){ try{ localStorage.setItem('sheet-photo-mega-'+currentSheet, link); localStorage.setItem('sheet-photo-'+currentSheet, img.src); }catch(e){} alert("Mega Photo ಬಂತು ದೊರೆ! ✅"); }
+
+  await loadMegaPhoto(link, img);
+
+  alert("Mega Link Save ಆಯ್ತು ✅");
 }
 async function addMegaLinkPost(i){
   let link=prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
