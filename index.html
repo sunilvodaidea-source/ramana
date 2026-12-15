@@ -183,21 +183,18 @@ async function addMegaLink(){
 
   link = link.trim();
 
+  console.log("CURRENT:", currentSheet);
+
   localStorage.setItem(
     'sheet-photo-mega-' + currentSheet,
     link
   );
 
-  alert(
+  console.log(
     localStorage.getItem(
       'sheet-photo-mega-' + currentSheet
     )
   );
-
-  let img = document.getElementById('sheet-photo');
-
-  await loadMegaPhoto(link, img);
-  alert("Mega Link Save ಆಯ್ತು ✅");
 }
 async function addMegaLinkPost(i){
   let link=prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
