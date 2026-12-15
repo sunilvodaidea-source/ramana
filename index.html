@@ -324,9 +324,38 @@ document.getElementById('postFileInput').addEventListener('change',function(e){l
 function openSheet(key){currentSheet=key;try{let t=localStorage.getItem('sheet-title-'+key)||titles[key]||key;let st=document.querySelector('#sheet-title [data-edit]');if(st)st.innerText=t;else document.getElementById('sheet-title').innerText=t;}catch(err){document.getElementById('sheet-title').innerText=titles[key]||key;}let s='';try{s=localStorage.getItem('sheet-'+key)||'';}catch(err){s='';}document.getElementById('sheet-text').innerHTML=s;let open=isOpenSheet(key);document.getElementById('sheet-text').contentEditable=open;let titleEl=document.querySelector('#sheet-title [data-edit]');if(titleEl)titleEl.contentEditable=open||isEditing();document.getElementById('sheet-msg').innerHTML='';let isSam=key=='samparka';let isNimma=key=='nimma';document.getElementById('contact-block').style.display=isSam?'block':'none';document.getElementById('photoWrap').style.display=(isSam||isNimma)?'none':'block';document.getElementById('typeBtn').style.display=(isSam||isNimma)?'none':'block';document.getElementById('sheet-text').style.display=(isSam||isNimma)?'none':'block';document.getElementById('posts-area').style.display=isNimma?'block':'none';showAddBtns();if(isNimma)renderPosts();let saveBtn=document.querySelector('.full-save');if(saveBtn)saveBtn.style.display=isSam&&!isEditing()?'none':'block';loadSheetPhoto();let fp=document.getElementById('full-page');fp.classList.add('open');fp.style.display='flex';document.body.style.overflow='hidden';fp.scrollTop=0;}
 function closeSheet(){let fp=document.getElementById('full-page');fp.classList.remove('open');fp.style.display='none';document.body.style.overflow='';}
 function saveSheet(){if(currentSheet==='nimma'){savePosts();document.getElementById('sheet-msg').innerHTML='Saved';return;}if(currentSheet==='samparka'&&!isEditing())return;try{localStorage.setItem('sheet-'+currentSheet,document.getElementById('sheet-text').innerHTML);let st=document.querySelector('#sheet-title [data-edit]');localStorage.setItem('sheet-title-'+currentSheet,st?st.innerText:document.getElementById('sheet-title').innerText);if(isEditing())localStorage.setItem('contact-html',document.getElementById('contact-block').innerHTML);}catch(err){}document.getElementById('sheet-msg').innerHTML='Saved';}
-function loadSheetPhoto(){let d='';try{d=localStorage.getItem('sheet-photo-'+currentSheet)||'';}catch(err){d='';}let img=document.getElementById('sheet-photo');let empty=document.getElementById('sheet-photo-empty');if(d){img.src=d;img.style.display='block';empty.style.display='none';}else{img.src='';img.style.display='none';empty.style.display='block';}}
-function pickSheetPhoto(){if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('sheetFileInput');inp.value='';inp.click();}
+sync function loadSheetPhoto() {
+  let d = '';
+  let megaLink = '';
+
+  try {
+    d = localStorage.getItem('sheet-photo-' + currentSheet) || '';
+    megaLink = localStorage.getItem('sheet-photo-mega-' + currentSheet) || '';
+  } catch (err) {}
+
+  let img = document.getElementById('sheet-photo');
+  let empty = document.getElementById('sheet-photo-empty');
+
+  if (megaLink) {
+    await loadMegaPhoto(megaLink, img);
+    img.style.display = 'block';
+    empty.style.display = 'none';
+    return;
+  }
+
+  if (d) {
+    img.src = d;
+    img.style.display = 'block';
+    empty.style.display = 'none';
+  } else {
+    img.src = '';
+    img.style.display = 'none';
+    empty.style.display = 'block';
+  }
+}
+  function pickSheetPhoto(){if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('sheetFileInput');inp.value='';inp.click();}
 function deleteSheetPhoto(){if(!isEditing()) return;if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return;try{ localStorage.removeItem('sheet-photo-'+currentSheet); }catch(e){} loadSheetPhoto();}
+  localStorage.removeItem('sheet-photo-mega-'+currentSheet);
 document.getElementById('sheetFileInput').addEventListener('change', function(e){
   let f=e.target.files[0]; if(!f) return; if(!currentSheet) return;
   let r=new FileReader(); r.onload=function(ev){ try{ localStorage.setItem('sheet-photo-'+currentSheet, ev.target.result); }catch(err){} loadSheetPhoto(); }; r.readAsDataURL(f); e.target.value='';
