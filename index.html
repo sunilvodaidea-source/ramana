@@ -157,7 +157,8 @@ let currentSheet='';let titles={'nimma':'ನಿಮ್ಮ ಪೋಸ್ಟ್','sa
 let passStart=0;let passTimer=null;let passCount=null;let PASS_LIMIT=900;
 let currentPostIdx=-1;
 // ✅ ADDITION ONLY - Mega Link - ಬೇರೆ ಏನೂ ಬದಲಾಯಿಸಿಲ್ಲ
-const MY_MEGA_LINK = "https://mega.nz/file/gFYRhIab#eM6IveDU5eStXWTSr_Pc2xGfIxzGk_bVujXOEJHW2y0";
+const MY_MEGA_LINK =
+"https://mega.nz/file/gFYRhIab#eM6IveDU5eStXWTSr_Pc2xGfIxzGk_bVujXOEJHW2y0";
 async function loadMegaPhoto(link, imgEl){
   try{
     if(typeof mega === 'undefined' || !mega.File) throw new Error("Mega Library Load ಆಗಿಲ್ಲ");
