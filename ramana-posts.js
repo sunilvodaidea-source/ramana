@@ -4,33 +4,6 @@ async function hydratePostsFromApi() {
     if (!res.ok) return;
     const data = await res.json();
     const posts = Array.isArray(data.posts) ? data.posts : [];
-    window.cachedPosts = posts;
-    try {
-      localStorage.setItem("posts", JSON.stringify(posts));
-    } catch (_) {}
-    if (typeof window.renderPosts === "function") {
-      window.renderPosts(posts);
-    } else if (typeof renderPosts === "function") {
-      renderPosts(posts);
-    }
-  } catch (e) {
-    console.error("hydratePostsFromApi failed:", e);
-  }
-}
-
-window.hydratePostsFromApi = hydratePostsFromApi;
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", hydratePostsFromApi);
-} else {
-  hydratePostsFromApi();
-}
-async function hydratePostsFromApi() {
-  try {
-    const res = await fetch("/api/posts", { cache: "no-store" });
-    if (!res.ok) return;
-    const data = await res.json();
-    const posts = Array.isArray(data.posts) ? data.posts : [];
 
     window.cachedPosts = posts;
     try { cachedPosts = posts; } catch (_) {}
@@ -52,14 +25,7 @@ async function hydratePostsFromApi() {
   }
 }
 
-window.hydratePostsFromApi = hydratePostsFromApi;
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", hydratePostsFromApi);
-} else {
-  hydratePostsFromApi();
-}
-
+async function savePostsToApi(posts) {
   const list = Array.isArray(posts)
     ? posts
     : (window.cachedPosts || (typeof cachedPosts !== "undefined" ? cachedPosts : []));
@@ -73,5 +39,17 @@ if (document.readyState === "loading") {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ posts: list }),
     cache: "no-store"
-  
-  
+  });
+
+  if (!res.ok) throw new Error("Save failed: " + res.status);
+  return await res.json();
+}
+
+window.hydratePostsFromApi = hydratePostsFromApi;
+window.savePostsToApi = savePostsToApi;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", hydratePostsFromApi);
+} else {
+  hydratePostsFromApi();
+}
