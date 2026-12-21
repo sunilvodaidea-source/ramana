@@ -59,3 +59,22 @@ if (document.readyState === "loading") {
 } else {
   hydratePostsFromApi();
 }
+async function savePostsToApi(posts) {
+  const list = Array.isArray(posts)
+    ? posts
+    : (window.cachedPosts || (typeof cachedPosts !== "undefined" ? cachedPosts : []));
+
+  window.cachedPosts = list;
+  try { cachedPosts = list; } catch (_) {}
+  try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
+
+  const res = await fetch("/api/posts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ posts: list }),
+    cache: "no-store"
+  });
+
+  if (!res.ok) throw new Error("Save failed: " + res.status);
+  return await res.json();
+}
