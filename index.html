@@ -567,19 +567,26 @@ const firebaseConfig = {
   messagingSenderId: "200509926521",
   appId: "1:200509926521:web:920cbeb9eecd0ba65a78a8"
 };
-if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 var db = firebase.firestore();
-loadPostsFromFirebase();
-async function askPassword(targetId){
-  let p = prompt("Admin Password :"); if(!p) return;
-  try{ await firebase.auth().signInWithEmailAndPassword("sunilvodaidea@gmail.com", p); }catch(e){ alert("Login Error: " + e.code + " - " + e.message); return; }
-  alert("Login Success ! ಈಗ Edit Open "); enableEditMode();
-  if(targetId){ let el = document.getElementById(targetId); if(el){ el.style.display='block'; el.scrollIntoView({behavior:'smooth'}); } }
+
+// Guard: ಮೇಲಿನ ಸ್ಕ್ರಿಪ್ಟ್ ಲೋಡ್ ಆಗಿದ್ದರೆ ಮಾತ್ರ ಕರೆಯುತ್ತದೆ
+if (typeof loadPostsFromFirebase === "function") {
+  loadPostsFromFirebase();
 }
-function openBaraha(){ askPassword('nimma-baraha'); }
-function openSamparka(){ askPassword('samparka'); }
-async function googleLogin(){
-try{ var provider = new firebase.auth.GoogleAuthProvider(); await firebase.auth().signInWithPopup(provider); alert("Login Success ! Edit Open "); enableEditMode(); } catch(e){ alert("Login Error: " + e.message); }
+
+async function askPassword(targetId) {
+  let p = prompt("Admin Password :");
+  if (!p) return;
+  try {
+    await firebase.auth().signInWithEmailAndPassword("sunilvodaidea@gmail.com", p);
+  } catch (e) {
+    alert("Login Error: " + e.code + " - " + e.message);
+    return;
+  }
+  alert("Login Success ! ಈಗ Edit Open ");
+  enableEditMode();
 }
 </script>
+</body>
 </html>
