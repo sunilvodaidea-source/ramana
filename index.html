@@ -670,23 +670,33 @@ async function askPassword(targetId) {
 }
 </script>
   <script>
-window.savePostsDirect = async function(posts) {
-  try {
-    if (typeof window.savePostsToApi !== "function") {
-      throw new Error("API Save function ಸಿಗಲಿಲ್ಲ");
-    }
- 
-    const result = await window.savePostsToApi(posts);
- 
-    console.log("✅ Posts Saved to API:", posts.length);
-    return result;
- 
-  } catch (err) {
-    console.error("❌ Save Error:", err);
-    alert("Post Save ಆಗಲಿಲ್ಲ: " + err.message);
-    return false;
-  }
+
+let postSaveQueue = Promise.resolve();
+
+window.savePostsDirect = function(posts) {
+  const snapshot = JSON.parse(JSON.stringify(posts));
+
+  postSaveQueue = postSaveQueue
+    .catch(() => {})
+    .then(async () => {
+      if (typeof window.savePostsToApi !== "function") {
+        throw new Error("API Save function ಸಿಗಲಿಲ್ಲ");
+      }
+
+      await window.savePostsToApi(snapshot);
+
+      console.log("✅ Posts Saved:", snapshot.length);
+      return true;
+    })
+    .catch(err => {
+      console.error("❌ Save Failed:", err);
+      alert("Post Save ಆಗಲಿಲ್ಲ: " + err.message);
+      return false;
+    });
+
+  return postSaveQueue;
 };
+
 </script>
 </body>
 </html>
