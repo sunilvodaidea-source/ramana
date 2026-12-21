@@ -637,6 +637,7 @@ forceNormalView();loadCornerPhoto();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="./ramana-posts.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyBsHc-KypMv0uOghhy71hBotZD6dZjqtog",
@@ -646,18 +647,14 @@ const firebaseConfig = {
   messagingSenderId: "200509926521",
   appId: "1:200509926521:web:920cbeb9eecd0ba65a78a8"
 };
-  
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 var db = firebase.firestore();
-  
-  <script src="./ramana-posts.js"></script>
 
 window.addEventListener('load', function(){
   if (typeof loadPostsFromFirebase === 'function') {
     loadPostsFromFirebase();
   }
 });
-  
 
 async function askPassword(targetId) {
   let p = prompt("Admin Password :");
