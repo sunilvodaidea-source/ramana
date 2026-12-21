@@ -619,6 +619,11 @@ async function askPassword(targetId) {
   alert("Login Success ! ಈಗ Edit Open ");
   enableEditMode();
 }
+  window.addEventListener('load', function(){
+  if (typeof loadPostsFromFirebase === 'function') {
+    loadPostsFromFirebase();
+  }
+});
 </script>
 </body>
 </html>
