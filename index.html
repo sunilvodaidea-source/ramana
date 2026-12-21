@@ -279,7 +279,7 @@ function handleLinkClick(e,a){if(isEditing()){e.preventDefault();return false;}r
 function navGo(key){if(isEditing()){return;}if(key=='home'){goHome();return;}openSheet(key);}
 function goBack(){if(isEditing())return;closeSheet();}
 function goHome(){if(isEditing())return;closeSheet();document.getElementById('home').scrollIntoView({behavior:'smooth'});}
-  const REDIS_URL = "https://quiet-quail-219578.upstash.io";
+  
 const REDIS_TOKEN = "ನಿಮ್ಮ_UPSTASH_REDIS_REST_TOKEN_ಇಲ್ಲಿ_ಹಾಕಿ";
 const REDIS_POSTS_KEY = "ramana:nimma-posts";
 
