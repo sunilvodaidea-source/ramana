@@ -669,5 +669,24 @@ async function askPassword(targetId) {
   enableEditMode();
 }
 </script>
+  <script>
+window.savePostsDirect = async function(posts) {
+  try {
+    if (typeof window.savePostsToApi !== "function") {
+      throw new Error("API Save function ಸಿಗಲಿಲ್ಲ");
+    }
+ 
+    const result = await window.savePostsToApi(posts);
+ 
+    console.log("✅ Posts Saved to API:", posts.length);
+    return result;
+ 
+  } catch (err) {
+    console.error("❌ Save Error:", err);
+    alert("Post Save ಆಗಲಿಲ್ಲ: " + err.message);
+    return false;
+  }
+};
+</script>
 </body>
 </html>
