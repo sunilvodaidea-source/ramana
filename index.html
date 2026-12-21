@@ -290,9 +290,11 @@ function goBack(){ if(isEditing()) return; closeSheet(); }
 function goHome(){ if(isEditing()) return; closeSheet(); document.getElementById('home').scrollIntoView({behavior:'smooth'}); }
 
 // === UPSTASH REDIS CONFIG (ಒಂದೇ ಕಡೆ) ===
-const REDIS_TOKEN = "gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
+ript
+const REDIS_URL = "https://quiet-quail-219578.upstash.io";
+const REDIS_TOKEN = "gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ"; // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಇಲ್ಲೇ ಇರಲಿ
 const REDIS_POSTS_KEY = "ramana:nimma-posts";
-const USE_FIREBASE = true;
+const USE_FIREBASE = false;
 const USE_REDIS = true;
 
 async function redisSet(key, valueObj){
@@ -313,7 +315,6 @@ async function redisSet(key, valueObj){
     return false;
   }
 }
-
 async function redisGet(key){
   if(!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return null;
   try{
