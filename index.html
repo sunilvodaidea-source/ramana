@@ -534,7 +534,39 @@ function stopPostAudio(){
 function toggleLike(i,btn){let posts=getPosts();if(!posts[i])return;if(posts[i].liked){posts[i].liked=false;posts[i].likes=Math.max(0,(posts[i].likes||0)-1);}else{posts[i].liked=true;posts[i].likes=(posts[i].likes||0)+1;}savePostsDirect(posts);renderPosts();}
 function focusComment(i){let inp=document.getElementById('comment-input-'+i);if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'});}}
 function addComment(i){let inp=document.getElementById('comment-input-'+i);if(!inp)return;let txt=inp.value.trim();if(!txt)return;let posts=getPosts();if(!posts[i])return;posts[i].comments.push({text:txt,dt:new Date().toISOString()});savePostsDirect(posts);renderPosts();}
-function addPost(){let posts=getPosts();posts.push({img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]});savePostsDirect(posts);renderPosts();setTimeout(function(){let els=document.querySelectorAll('.post-box');if(els.length)els[els.length-1].scrollIntoView({behavior:'smooth',block:'start'});let txts=document.querySelectorAll('.post-text');if(txts.length)txts[txts.length-1].focus();},100);}
+function addPost(){
+  let posts = getPosts();
+  posts.push({img:'', megaLink:'', text:'', dt:new Date().toISOString(), likes:0, liked:false, comments:[]});
+  savePostsDirect(posts);
+  renderPosts();
+  setTimeout(function(){
+    let els = document.querySelectorAll('.post-box');
+    if(els.length) els[els.length-1].scrollIntoView({behavior:'smooth', block:'start'});
+    let txts = document.querySelectorAll('.post-text');
+    if(txts.length) txts[txts.length-1].focus();
+  }, 100);
+}
+
+function deletePost(i){
+  if(!isEditing()) return;
+  let posts = getPosts();
+  if(!posts[i]) return;
+  if(!confirm('ಈ ಪೋಸ್ಟ್ Delete ಮಾಡಬೇಕಾ?')) return;
+  posts.splice(i, 1);
+  savePostsDirect(posts);
+  renderPosts();
+}
+
+function deletePostPhoto(i){
+  if(!isEditing()) return;
+  let posts = getPosts();
+  if(!posts[i]) return;
+  if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return;
+  posts[i].img = '';
+  posts[i].megaLink = '';
+  savePostsDirect(posts);
+  renderPosts();
+}
 function deletePost(i){if(!isEditing())return;if(!confirm('ಈ Post Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();posts.splice(i,1);savePostsDirect(posts);renderPosts();}
 function deletePostPhoto(i){if(!isEditing())return;if(!confirm('ಈ Photo Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();if(posts[i]){posts[i].img='';posts[i].megaLink='';savePostsDirect(posts);renderPosts();}}
 function pickPostPhoto(i){currentPostIdx=i;if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('postFileInput');inp.value='';inp.click();}
