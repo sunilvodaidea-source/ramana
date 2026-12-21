@@ -254,8 +254,14 @@ async function addMegaLinkPost(i){
   if(!posts[i]) return;
   posts[i].megaLink=link;
   posts[i].img=''; // blob URL ಉಳಿಸಬೇಡಿ; MEGA ಲಿಂಕ್ ಮಾತ್ರ Firestoreನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.
-  savePostsDirect(posts);
-  renderPosts();
+ let postsLoadedOnce = false;
+function renderPosts() {
+  const area = document.getElementById('posts-area');
+  if (!area || currentSheet !== 'nimma') return;
+  const posts = getPosts();
+  if (!posts.length && !postsLoadedOnce) return;
+  area.innerHTML = '';
+  posts.forEach(function (p, i) { /* ನಿಮ್ಮ ಹಳೆಯ render ಕೋಡ್ */ });
 }
 async function addMegaLinkCorner(){
   let link=prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
