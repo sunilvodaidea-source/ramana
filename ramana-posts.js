@@ -74,8 +74,4 @@ async function savePostsToApi(posts) {
     body: JSON.stringify({ posts: list }),
     cache: "no-store"
   
-  await savePostsToApi(posts);
-
-  if (!res.ok) throw new Error("Save failed: " + res.status);
-  return await res.json();
-}
+  
