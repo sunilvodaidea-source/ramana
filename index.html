@@ -156,6 +156,52 @@ body.editing .del-post-photo-btn{display:inline-block}
 </div>
 <script>
 let currentSheet='';let titles={'nimma':'ನಿಮ್ಮ ಪೋಸ್ಟ್','samparka':'ಸಂಪರ್ಕ','bodhane':'ನಿಮ್ಮ ಬರಹ / ಪೋಸ್ಟ್ / ಫೋಟೋಸ್','jeevana':'ಜೀವನಚರಿತ್ರೆ','grantha':'ನೀವು ಓದಿದ ಪುಸ್ತಕ / ಗ್ರಂಥಗಳು','chitra':'ಚಿತ್ರಗಳು','video':'ವೀಡಿಯೋ ವೀಕ್ಷಿಸಿ'};
+  // === UPSTASH REDIS CONFIG ===
+const REDIS_URL = "https://quiet-quail-219578.upstash.io";
+// ⚠️ ಗಮನ: ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಓದಲು READONLY TOKEN, ಬರೆಯಲು ಮಾತ್ರ Write Token ಬಳಸಿ.
+// ಇಲ್ಲಿ ನಿಮ್ಮ Upstash ಟೋಕನ್ ಪೇಸ್ಟ್ ಮಾಡಿ:
+const REDIS_TOKEN = "ನಿಮ್ಮ_UPSTASH_REDIS_REST_TOKEN_ಇಲ್ಲಿ_ಹಾಕಿ";
+const REDIS_POSTS_KEY = "ramana:nimma-posts";
+
+// ಸದ್ಯಕ್ಕೆ ಎರಡೂ ಆನ್ ಇರುತ್ತವೆ. ಡೇಟಾ migrate ಆದಮೇಲೆ USE_FIREBASE = false ಮಾಡಿ.
+const USE_FIREBASE = true;
+const USE_REDIS = true;
+
+async function redisSet(key, valueObj) {
+  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return false;
+  try {
+    const res = await fetch(`${REDIS_URL}/set/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${REDIS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(valueObj),
+    });
+    const data = await res.json();
+    return data && data.result === "OK";
+  } catch (e) {
+    console.error("Redis SET error:", e);
+    return false;
+  }
+}
+
+async function redisGet(key) {
+  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return null;
+  try {
+    const res = await fetch(`${REDIS_URL}/get/${encodeURIComponent(key)}`, {
+      headers: {
+        Authorization: `Bearer ${REDIS_TOKEN}`,
+      },
+    });
+    const data = await res.json();
+    if (!data || data.result == null) return null;
+    return typeof data.result === "string" ? JSON.parse(data.result) : data.result;
+  } catch (e) {
+    console.error("Redis GET error:", e);
+    return null;
+  }
+}
 let passStart=0;let passTimer=null;let passCount=null;let PASS_LIMIT=900;
 let currentPostIdx=-1;
 // ✅ ADDITION ONLY - Mega Link - ಬೇರೆ ಏನೂ ಬದಲಾಯಿಸಿಲ್ಲ
