@@ -59,7 +59,7 @@ if (document.readyState === "loading") {
 } else {
   hydratePostsFromApi();
 }
-async function savePostsToApi(posts) {
+
   const list = Array.isArray(posts)
     ? posts
     : (window.cachedPosts || (typeof cachedPosts !== "undefined" ? cachedPosts : []));
