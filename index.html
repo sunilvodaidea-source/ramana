@@ -313,9 +313,65 @@ function focusTyping(){if(currentSheet==='samparka')return;if(currentSheet==='ni
 let cachedPosts = [];
 function getPosts(){ return cachedPosts; }
 function savePosts(){try{let els=document.querySelectorAll('.post-text');let ps=getPosts();els.forEach((el,i)=>{if(ps[i])ps[i].text=el.innerHTML;});localStorage.setItem('posts',JSON.stringify(getPosts()));savePostsDirect(getPosts());}catch(e){}}
-function savePostsDirect(posts){try{if(typeof db!=='undefined' && db){db.collection('site').doc('nimma-posts').set({posts:posts});}}catch(e){}}
-function loadPostsFromFirebase(){ try{ if(typeof db!=='undefined' && db){ db.collection('site').doc('nimma-posts').onSnapshot(function(doc){ try{ if(doc && doc.exists){ var d = doc.data(); if(d && d.posts){ cachedPosts = d.posts; renderPosts(); } } }catch(e){} }); } }catch(e){} }
 function renderPosts(){
+  async function savePostsDirect(posts) {
+  cachedPosts = posts;
+
+  // 1) Upstash Redis ಗೆ ಸೇವ್ ಮಾಡುವುದು
+  if (USE_REDIS) {
+    redisSet(REDIS_POSTS_KEY, posts);
+  }
+
+  // 2) Firebase ಗೆ ಸೇವ್ ಮಾಡುವುದು (Migrate ಆಗುವವರೆಗೆ ಮಾತ್ರ)
+  if (USE_FIREBASE) {
+    try {
+      if (typeof db !== 'undefined' && db) {
+        db.collection('site').doc('nimma-posts').set({ posts: posts });
+      }
+    } catch (e) {
+      console.error("Firebase save error:", e);
+    }
+  }
+}
+
+async function loadPostsFromRedis() {
+  if (!USE_REDIS) return false;
+  const rPosts = await redisGet(REDIS_POSTS_KEY);
+  if (Array.isArray(rPosts) && rPosts.length > 0) {
+    cachedPosts = rPosts;
+    renderPosts();
+    return true;
+  }
+  return false;
+}
+
+function loadPostsFromFirebase() {
+  // ಮೊದಲು Redis ನಿಂದ ಲೋಡ್ ಮಾಡಲು ಪ್ರಯತ್ನಿಸುತ್ತದೆ
+  loadPostsFromRedis().then(function(foundInRedis) {
+    if (foundInRedis && !USE_FIREBASE) return;
+
+    if (!USE_FIREBASE) return;
+    try {
+      if (typeof db !== 'undefined' && db) {
+        db.collection('site').doc('nimma-posts').onSnapshot(function(doc) {
+          try {
+            if (doc && doc.exists) {
+              var d = doc.data();
+              if (d && d.posts) {
+                cachedPosts = d.posts;
+                // Firebase ನಲ್ಲಿರುವ ಡೇಟಾ ತಾನಾಗಿಯೇ Redis ಗೆ ಕಾಪಿ ಆಗುತ್ತದೆ (Auto-Migration)
+                if (USE_REDIS && !foundInRedis) {
+                  redisSet(REDIS_POSTS_KEY, d.posts);
+                }
+                renderPosts();
+              }
+            }
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
+  });
+}
   let area=document.getElementById('posts-area');
   if(!area)return;
   let posts=getPosts();
