@@ -95,3 +95,8 @@ const attachHooks = () => {
     wrapSave("saveSheet");
     wrapSave("savePostsDirect");
   };
+const list =
+  (Array.isArray(args[0]) ? args[0] : null) ||
+  (typeof getPosts === "function" ? getPosts() : null) ||
+  window.cachedPosts ||
+  JSON.parse(localStorage.getItem("posts") || "[]");
