@@ -397,17 +397,13 @@ function savePosts(){try{let els=document.querySelectorAll('.post-text');let ps=
 function renderPosts(){
   async function savePostsDirect(posts) {
   cachedPosts = posts;
-
-  // 1) Upstash Redis ಗೆ ಸೇವ್ ಮಾಡುವುದು
   if (USE_REDIS) {
     redisSet(REDIS_POSTS_KEY, posts);
   }
-
-  // 2) Firebase ಗೆ ಸೇವ್ ಮಾಡುವುದು (Migrate ಆಗುವವರೆಗೆ ಮಾತ್ರ)
   if (USE_FIREBASE) {
     try {
-      if (typeof db !== 'undefined' && db) {
-        db.collection('site').doc('nimma-posts').set({ posts: posts });
+      if (typeof db !== "undefined" && db) {
+        db.collection("site").doc("nimma-posts").set({ posts: posts });
       }
     } catch (e) {
       console.error("Firebase save error:", e);
