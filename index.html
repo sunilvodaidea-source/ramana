@@ -646,14 +646,17 @@ const firebaseConfig = {
   messagingSenderId: "200509926521",
   appId: "1:200509926521:web:920cbeb9eecd0ba65a78a8"
 };
+  
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 var db = firebase.firestore();
+  <script src="./ramana-posts.js"></script>
 
 window.addEventListener('load', function(){
   if (typeof loadPostsFromFirebase === 'function') {
     loadPostsFromFirebase();
   }
 });
+  
 
 async function askPassword(targetId) {
   let p = prompt("Admin Password :");
