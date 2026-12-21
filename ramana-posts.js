@@ -53,3 +53,40 @@ if (document.readyState === "loading") {
 } else {
   hydratePostsFromApi();
 }
+(() => {
+  const wrapSave = (fnName) => {
+    const orig = window[fnName];
+    if (typeof orig !== "function" || orig.__redisWrapped) return;
+
+    const wrapped = async function (...args) {
+      const result = await orig.apply(this, args);
+      if (typeof window.savePostsToApi === "function") {
+        const list =
+          window.cachedPosts ||
+          (typeof cachedPosts !== "undefined" ? cachedPosts : null) ||
+          JSON.parse(localStorage.getItem("posts") || "[]");
+        try {
+          await window.savePostsToApi(list);
+        } catch (err) {
+          console.error(fnName + " Redis sync failed:", err);
+        }
+      }
+      return result;
+    };
+
+    wrapped.__redisWrapped = true;
+    window[fnName] = wrapped;
+  };
+
+  const attachHooks = () => {
+    wrapSave("saveAll");
+    wrapSave("saveSheet");
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachHooks);
+  } else {
+    attachHooks();
+  }
+  setTimeout(attachHooks, 500);
+})();
