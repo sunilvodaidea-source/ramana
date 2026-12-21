@@ -279,6 +279,83 @@ function handleLinkClick(e,a){if(isEditing()){e.preventDefault();return false;}r
 function navGo(key){if(isEditing()){return;}if(key=='home'){goHome();return;}openSheet(key);}
 function goBack(){if(isEditing())return;closeSheet();}
 function goHome(){if(isEditing())return;closeSheet();document.getElementById('home').scrollIntoView({behavior:'smooth'});}
+  const REDIS_URL = "https://quiet-quail-219578.upstash.io";
+const REDIS_TOKEN = "ನಿಮ್ಮ_UPSTASH_REDIS_REST_TOKEN_ಇಲ್ಲಿ_ಹಾಕಿ";
+const REDIS_POSTS_KEY = "ramana:nimma-posts";
+
+const USE_FIREBASE = true;
+const USE_REDIS = true;
+
+async function redisSet(key, valueObj) {
+  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return false;
+  try {
+    const res = await fetch(`${REDIS_URL}/set/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${REDIS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(valueObj),
+    });
+    const data = await res.json();
+    return data && data.result === "OK";
+  } catch (e) {
+    console.error("Redis SET error:", e);
+    return false;
+  }
+}
+
+async function redisGet(key) {
+  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return null;
+  try {
+    const res = await fetch(`${REDIS_URL}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+    });
+    const data = await res.json();
+    if (!data || data.result == null) return null;
+    return typeof data.result === "string" ? JSON.parse(data.result) : data.result;
+  } catch (e) {
+    console.error("Redis GET error:", e);
+    return null;
+  }
+}
+
+async function loadPostsFromRedis() {
+  if (!USE_REDIS) return false;
+  const rPosts = await redisGet(REDIS_POSTS_KEY);
+  if (Array.isArray(rPosts) && rPosts.length > 0) {
+    cachedPosts = rPosts;
+    if (typeof renderPosts === "function") renderPosts();
+    return true;
+  }
+  return false;
+}
+
+function loadPostsFromFirebase() {
+  loadPostsFromRedis().then(function (foundInRedis) {
+    if (foundInRedis && !USE_FIREBASE) return;
+    if (!USE_FIREBASE) return;
+
+    try {
+      if (typeof db !== "undefined" && db) {
+        db.collection("site").doc("nimma-posts").onSnapshot(function (doc) {
+          try {
+            if (doc && doc.exists) {
+              var d = doc.data();
+              if (d && d.posts) {
+                cachedPosts = d.posts;
+                if (USE_REDIS && !foundInRedis) {
+                  redisSet(REDIS_POSTS_KEY, d.posts);
+                }
+                if (typeof renderPosts === "function") renderPosts();
+              }
+            }
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
+  });
+}
 window.addEventListener('load',function(){forceNormalView();loadCornerPhoto();});window.addEventListener('load', function() {
   forceNormalView();
   loadCornerPhoto();
