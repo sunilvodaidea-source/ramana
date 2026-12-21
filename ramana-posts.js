@@ -4,7 +4,7 @@
   const REDIS_POSTS_KEY = "ramana:nimma-posts";
 
   // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ (ಮೇಲಿನದು ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಮಾತ್ರ)
-  const REDIS_TOKEN = "gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
+  const REDIS_TOKEN ="gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
 
   // Firebase ಖಾಲಿ ಇರುವುದರಿಂದ Redis ಮಾತ್ರ ಬಳಸಲು false ಮಾಡಲಾಗಿದೆ
   const USE_FIREBASE = false;
