@@ -44,7 +44,6 @@ async function savePostsToApi(posts) {
   if (!res.ok) throw new Error("Save failed: " + res.status);
   return await res.json();
 }
-
 window.hydratePostsFromApi = hydratePostsFromApi;
 window.savePostsToApi = savePostsToApi;
 
@@ -53,7 +52,17 @@ if (document.readyState === "loading") {
 } else {
   hydratePostsFromApi();
 }
+
 (() => {
+  const readLocalPosts = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("posts") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  };
+
   const wrapSave = (fnName) => {
     const orig = window[fnName];
     if (typeof orig !== "function" || orig.__redisWrapped) return;
@@ -62,9 +71,11 @@ if (document.readyState === "loading") {
       const result = await orig.apply(this, args);
       if (typeof window.savePostsToApi === "function") {
         const list =
-          window.cachedPosts ||
-          (typeof cachedPosts !== "undefined" ? cachedPosts : null) ||
-          JSON.parse(localStorage.getItem("posts") || "[]");
+          (Array.isArray(args[0]) ? args[0] : null) ||
+          (typeof getPosts === "function" && Array.isArray(getPosts()) ? getPosts() : null) ||
+          (Array.isArray(window.cachedPosts) ? window.cachedPosts : null) ||
+          (typeof cachedPosts !== "undefined" && Array.isArray(cachedPosts) ? cachedPosts : null) ||
+          readLocalPosts();
         try {
           await window.savePostsToApi(list);
         } catch (err) {
@@ -81,6 +92,7 @@ if (document.readyState === "loading") {
   const attachHooks = () => {
     wrapSave("saveAll");
     wrapSave("saveSheet");
+    wrapSave("savePostsDirect");
   };
 
   if (document.readyState === "loading") {
@@ -90,13 +102,3 @@ if (document.readyState === "loading") {
   }
   setTimeout(attachHooks, 500);
 })();
-const attachHooks = () => {
-    wrapSave("saveAll");
-    wrapSave("saveSheet");
-    wrapSave("savePostsDirect");
-  };
-const list =
-  (Array.isArray(args[0]) ? args[0] : null) ||
-  (typeof getPosts === "function" ? getPosts() : null) ||
-  window.cachedPosts ||
-  JSON.parse(localStorage.getItem("posts") || "[]");
