@@ -1,5 +1,5 @@
 async function redisSet(key, valueObj) {
-  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ")) return false;
+  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes(xxxx) return false;
   try {
     const res = await fetch(`${REDIS_URL}`, {
       method: "POST",
