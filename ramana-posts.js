@@ -25,3 +25,37 @@ if (document.readyState === "loading") {
 } else {
   hydratePostsFromApi();
 }
+async function hydratePostsFromApi() {
+  try {
+    const res = await fetch("/api/posts", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const posts = Array.isArray(data.posts) ? data.posts : [];
+
+    window.cachedPosts = posts;
+    try { cachedPosts = posts; } catch (_) {}
+    try { localStorage.setItem("posts", JSON.stringify(posts)); } catch (_) {}
+
+    currentSheet = "nimma";
+    window.postsLoadedOnce = true;
+    try { postsLoadedOnce = true; } catch (_) {}
+
+    if (typeof renderPosts === "function") renderPosts();
+
+    let el = document.getElementById("posts-area");
+    while (el && el !== document.body) {
+      if (getComputedStyle(el).display === "none") el.style.display = "block";
+      el = el.parentElement;
+    }
+  } catch (e) {
+    console.error("hydratePostsFromApi failed:", e);
+  }
+}
+
+window.hydratePostsFromApi = hydratePostsFromApi;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", hydratePostsFromApi);
+} else {
+  hydratePostsFromApi();
+}
