@@ -4,7 +4,8 @@
   const REDIS_POSTS_KEY = "ramana:nimma-posts";
 
   // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ
-  const REDIS_TOKEN = "ನಿಮ್ಮ_UPSTASH_REDIS_REST_TOKEN_ಇಲ್ಲಿ_ಹಾಕಿ";
+  const REDIS_TOKEN = UPSTASH_REDIS_REST_URL="https://quiet-quail-219578.upstash.io"
+UPSTASH_REDIS_REST_TOKEN="gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
 
   // ಹಂತ 1 (Migration): ಎರಡೂ true ಇರಲಿ
   // ಹಂತ 2 (Firebase ನಿಲ್ಲಿಸಲು): USE_FIREBASE = false ಮಾಡಿ
