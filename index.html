@@ -356,10 +356,10 @@ function loadPostsFromFirebase() {
     } catch (e) {}
   });
 }
-window.addEventListener('load',function(){forceNormalView();loadCornerPhoto();});window.addEventListener('load', function() {
+window.addEventListener("load", function () {
   forceNormalView();
   loadCornerPhoto();
-  loadPostsFromRedis(); // Redis ನಿಂದ ತಕ್ಷಣ ಲೋಡ್ ಆಗುತ್ತದೆ
+  loadPostsFromFirebase(); // ಇದು Redis ಅನ್ನೂ ಮೊದಲು ಚೆಕ್ ಮಾಡುತ್ತದೆ
 });
 document.addEventListener('input',function(e){resetPassTimerOnActivity();});
 document.addEventListener('paste',function(e){resetPassTimerOnActivity();});
