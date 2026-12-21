@@ -3,13 +3,11 @@
   const REDIS_URL = "https://quiet-quail-219578.upstash.io";
   const REDIS_POSTS_KEY = "ramana:nimma-posts";
 
-  // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ
-  const REDIS_TOKEN = UPSTASH_REDIS_REST_URL="https://quiet-quail-219578.upstash.io"
-UPSTASH_REDIS_REST_TOKEN="gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
+  // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಅನ್ನು ಇಲ್ಲಿ ಹಾಕಿ (ಮೇಲಿನದು ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಮಾತ್ರ)
+  const REDIS_TOKEN = "gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMGY1YmNhZQ";
 
-  // ಹಂತ 1 (Migration): ಎರಡೂ true ಇರಲಿ
-  // ಹಂತ 2 (Firebase ನಿಲ್ಲಿಸಲು): USE_FIREBASE = false ಮಾಡಿ
-  const USE_FIREBASE = true;
+  // Firebase ಖಾಲಿ ಇರುವುದರಿಂದ Redis ಮಾತ್ರ ಬಳಸಲು false ಮಾಡಲಾಗಿದೆ
+  const USE_FIREBASE = false;
   const USE_REDIS = true;
 
   let postsLoadedOnce = false;
@@ -72,7 +70,6 @@ UPSTASH_REDIS_REST_TOKEN="gQAAAAAAA1m6AAIgcDE2NWNkZDYxMjgzNjY0ZTJmODgzZTk2NzczMG
     }
   }
 
-  // Firebase Firestore (site/nimma-posts) ನಿಂದ ಡೇಟಾ ಓದಿ Upstash Redis ಗೆ ಒಮ್ಮೆ ಮಾತ್ರ ಕಾಪಿ ಮಾಡುತ್ತದೆ
   window.migratePostsToRedis = async function (forceOverwrite) {
     if (!USE_REDIS) {
       console.warn("USE_REDIS is false");
