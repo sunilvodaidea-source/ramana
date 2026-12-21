@@ -90,3 +90,8 @@ if (document.readyState === "loading") {
   }
   setTimeout(attachHooks, 500);
 })();
+const attachHooks = () => {
+    wrapSave("saveAll");
+    wrapSave("saveSheet");
+    wrapSave("savePostsDirect");
+  };
