@@ -635,9 +635,8 @@ document.addEventListener('click',function(e){if(isEditing()){let b=e.target.clo
 forceNormalView();loadCornerPhoto();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="./ramana-posts.js"></script>
+<script src="/ramana-posts.js"></script>
 <script>
 (() => {
   const FIREBASE_CONFIG = {
