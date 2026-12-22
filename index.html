@@ -263,10 +263,52 @@ function updateGmail(){let m=document.getElementById('mailInput').value.trim();d
 function deleteContact(){if(isEditing()){document.getElementById('contact-block').innerHTML='<p style="text-align:center;color:#F5D67A;padding:20px">Contact Box Removed.</p>';saveSheet();}}
 function focusTyping(){if(currentSheet==='samparka')return;if(currentSheet==='nimma'){let els=document.querySelectorAll('.post-text');if(els.length)els[els.length-1].focus();return;}let el=document.getElementById('sheet-text');el.focus();let r=document.createRange();r.selectNodeContents(el);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);el.scrollIntoView({behavior:'smooth',block:'center'});}
 let cachedPosts = [];
-function getPosts(){ return cachedPosts; }
-function savePosts(){try{let els=document.querySelectorAll('.post-text');let ps=getPosts();els.forEach((el,i)=>{if(ps[i])ps[i].text=el.innerHTML;});localStorage.setItem('posts',JSON.stringify(getPosts()));savePostsDirect(getPosts());}catch(e){}}
-function savePostsDirect(posts){try{if(typeof db!=='undefined' && db){db.collection('site').doc('nimma-posts').set({posts:posts});}}catch(e){}}
-function loadPostsFromFirebase(){ try{ if(typeof db!=='undefined' && db){ db.collection('site').doc('nimma-posts').onSnapshot(function(doc){ try{ if(doc && doc.exists){ var d = doc.data(); if(d && d.posts){ cachedPosts = d.posts; renderPosts(); } } }catch(e){} }); } }catch(e){} }
+function getPosts() {
+  return cachedPosts;
+}
+
+async function savePosts() {
+  try {
+    let els = document.querySelectorAll('.post-text');
+    let ps = getPosts();
+    els.forEach((el, i) => {
+      if (ps[i]) ps[i].text = el.innerHTML;
+    });
+
+    // Local cache update
+    window.cachedPosts = ps;
+    localStorage.setItem('posts', JSON.stringify(ps));
+
+    // 1. Master: Redis
+    if (typeof window.savePostsToRedis === 'function') {
+      await window.savePostsToRedis(ps);
+    }
+
+    // 2. Slave: Firestore Mirror (Backup)
+    savePostsDirect(ps);
+  } catch (e) {
+    console.warn('savePosts error:', e);
+  }
+}
+
+function savePostsDirect(posts) {
+  try {
+    if (typeof db !== 'undefined' && db) {
+      db.collection('site').doc('nimma-posts').set({ posts: posts });
+    }
+  } catch (e) {
+    console.warn('Firestore mirror error:', e);
+  }
+}
+
+function loadPostsFromFirebase() {
+  // Firestore onSnapshot ಆಫ್ ಮಾಡಲಾಗಿದೆ; ಕೇವಲ Redis ನಿಂದ ಮಾತ್ರ ಲೋಡ್ ಆಗುತ್ತದೆ
+  if (typeof window.loadPostsFromRedis === 'function') {
+    window.loadPostsFromRedis();
+  }
+}
+
+function renderPosts() {
 function renderPosts(){
   let area=document.getElementById('posts-area');
   if(!area)return;
