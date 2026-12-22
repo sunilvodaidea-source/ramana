@@ -825,37 +825,39 @@ forceNormalView();loadCornerPhoto();
     }
   }
 
-  async function savePostsToApi(posts) {
-    const list = getBestPostsList(posts);
-    setLocalAndCache(list);
+async function savePostsToApi(posts) {
+  const list = getBestPostsList(posts);
+  setLocalAndCache(list);
 
-    const results = await Promise.allSettled([
-      (async () => {
-        const res = await fetch("/api/posts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ posts: list }),
-          cache: "no-store"
-        });
-        if (!res.ok) throw new Error("Redis save failed: " + res.status);
-        return await res.json();
-      })(),
-      savePostsToFirestore(list)
-    ]);
+  const results = await Promise.allSettled([
+    (async () => {
+      const res = await fetch("/api/posts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ posts: list }),
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error("Redis save failed: " + res.status);
+      return await res.json();
+    })(),
+    savePostsToFirestore(list)
+  ]);
 
-    const redisOk = results[0].status === "fulfilled";
-    const fsOk = results[1].status === "fulfilled";
-    if (!redisOk) console.error("Redis sync error:", results[0].reason);
-    if (!fsOk) console.error("Firestore sync error:", results[1].reason);
+  const redisOk = results[0].status === "fulfilled";
+  const fsOk = results[1].status === "fulfilled";
 
-    if (!redisOk && !fsOk) {
-      throw new Error("Both Redis and Firestore save failed");
-    }
-    return { ok: true, count: list.length, redisOk, fsOk };
-  
+  if (!redisOk) console.error("Redis sync error:", results[0].reason);
+  if (!fsOk) console.error("Firestore sync error:", results[1].reason);
 
- window.hydratePostsFromApi = hydratePostsFromApi;
-  window.savePostsToApi = savePostsToApi;
+  if (!redisOk && !fsOk) {
+    throw new Error("Both Redis and Firestore save failed");
+  }
+
+  return { ok: true, count: list.length, redisOk, fsOk };
+} // ← இந்த closing brace தான் விடுபட்டிருந்தது
+
+window.hydratePostsFromApi = hydratePostsFromApi;
+window.savePostsToApi = savePostsToApi;
 </script>
 
 <script>
