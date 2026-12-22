@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ</title>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://unpkg.com/megajs@1.3.10/dist/main.browser-umd.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0A2A5E;color:#fff;font-family:Arial;text-align:center;overflow-x:hidden}
@@ -35,8 +33,6 @@ footer{padding:14px;font-size:15px}
 .sheet-photo-empty{background:#000;height:85px;display:block}
 .sheet-photo-btns{padding:18px 10px;background:#0E2F66;text-align:center}
 .sheet-photo-btn{background:#FFD700;color:#000;border:none;padding:12px 20px;border-radius:20px;font-weight:bold;font-size:16px;cursor:pointer;margin:4px}
-.admin-only-photo-btn{display:none!important}
-body.editing .admin-only-photo-btn{display:inline-block!important}
 .del-photo-btn{background:#ff4444!important;color:#fff!important}
 .type-hint-btn{display:block;width:calc(100% - 40px);background:#fff;color:#0A2A5E;border:none;padding:14px 20px;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin:15px 20px 0;text-align:center}
 .full-edit{margin:10px 20px 20px;border:1px dashed #C9A227;border-radius:8px;padding:22px;font-size:20px;line-height:1.9;background:#0A2A5E;outline:none;text-align:left;min-height:320px;cursor:text;color:#fff}
@@ -104,30 +100,6 @@ body.editing .del-post-photo-btn{display:inline-block}
   .comment-row{flex-direction:column}
   .comment-post-btn{width:100%}
 }
-  window.addEventListener("load", function(){
-  forceNormalView();
-  loadCornerPhoto();
-  if (typeof window.hydratePostsFromApi === "function") {
-    window.hydratePostsFromApi();
-  }
-});
-    <script>
-window.askPassword = async function (targetId) {
-  const p = prompt("Admin Password :");
-  if (!p) return;
-  try {
-    if (!window.firebase || !firebase.auth) {
-      alert("Firebase Auth ಲೋಡ್ ಆಗಿಲ್ಲ. Network ನಲ್ಲಿ JS ಫೈಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.");
-      return;
-    }
-    await firebase.auth().signInWithEmailAndPassword("sunilvodaidea@gmail.com", p);
-    alert("Login Success ! ಈಗ Edit Open ");
-    if (typeof enableEditMode === "function") enableEditMode();
-  } catch (e) {
-    alert("Login Error: " + (e.code || "") + " - " + (e.message || e));
-  }
-};
-</script>
 </style>
 </head>
 <body>
@@ -135,16 +107,17 @@ window.askPassword = async function (targetId) {
 <button class="nav-btn" type="button" onclick="navGo('home')"><span data-edit>ಮುಖಪುಟ</span></button>
 <button class="nav-btn" type="button" onclick="navGo('nimma')"><span data-edit>ನಿಮ್ಮ ಬರಹ</span></button>
 <button class="nav-btn" type="button" onclick="navGo('samparka')"><span data-edit>ಸಂಪರ್ಕ</span></button>
-<button class="nav-btn" type="button" onclick="askPassword()"><span data-edit>🔑</span></button>
+<button class="nav-btn" type="button" onclick="googleLogin()"><span data-edit>🔑</span></button>
 </nav></header>
 <div id="home"><div class="hero">
 <div class="corner-photo-wrap" id="cornerWrap" onclick="pickCornerPhoto()"><img id="cornerPhoto" src="data:image/jpeg;base64,[STRIPPED]" alt="ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ ಅವರ ಫೋಟೋ" style="display:block"><div id="cornerPhotoEmpty" class="corner-photo-empty"><span data-edit>Photo</span></div><button class="corner-del" type="button" onclick="event.stopPropagation();deleteCornerPhoto()">Delete Photo</button></div>
 <div class="star"><span data-edit>✦</span></div><h1><span data-edit>ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ</span></h1><p><span data-edit>ಅರುಣಾಚಲ ಶಿವ</span></p>
 </div></div>
 <input type="file" id="cornerFileInput" accept="image/*" style="display:none">
-<div id="edit-bar"><span data-edit>EDIT</span> <span id="idle-info"><span data-edit>15:00</span></span> <button type="button" onclick="exitEdit()" style="background:#fff;padding:8px 15px;border:none;border-radius:15px;cursor:pointer"><span data-edit>Done</span></button></div>
+<div id="edit-bar"><span data-edit>EDIT</span> <span id="idle-info"><span data-edit>15:00</span></span> <button onclick="saveAll()" style="background:#0A2A5E;color:#fff;padding:8px 20px;border:none;border-radius:15px;font-weight:bold;cursor:pointer"><span data-edit>save</span></button> <button onclick="exitEdit()" style="background:#fff;padding:8px 15px;border:none;border-radius:15px;cursor:pointer"><span data-edit>Done</span></button></div>
 <div class="editor"><p class="pill"><span data-edit>ಸಂಪಾದಕರು</span></p><h2><span data-edit>ವೆಬ್ ಪೇಜ್ ಸಂಪಾದಕರು : ಚಿನ್ವತ (ಸುನಿಲ್)</span></h2><p><span data-edit>Mail ID: sunilvodaidea@gmail.com</span></p></div>
 <footer><span data-edit>© 2026 ಚಿನ್ವತ ಶ್ರೀ ರಮಣ ಎಲ್ಲಾ ಹಕ್ಕುಗಳು ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ</span></footer>
+<button id="float-save" type="button" onclick="saveAll()"><span data-edit>save</span></button>
 <input type="file" id="sheetFileInput" accept="image/*" style="display:none">
 <input type="file" id="postFileInput" accept="image/*" style="display:none">
 <div id="full-page">
@@ -152,7 +125,7 @@ window.askPassword = async function (targetId) {
 <div class="full-title"><h1 id="sheet-title"><span data-edit>ನಿಮ್ಮ ಪೋಸ್ಟ್</span></h1><p><span data-edit>✦</span></p></div>
 <button id="addPostBtn" class="add-post-btn" type="button" onclick="addPost()">+ Add Post</button>
 <div id="posts-area"></div>
-<div id="photoWrap" class="sheet-photo-wrap"><img id="sheet-photo" src="" alt="" onclick="pickSheetPhoto()"><div id="sheet-photo-empty" class="sheet-photo-empty"><span data-edit></span></div><div class="sheet-photo-btns"><button class="sheet-photo-btn admin-only-photo-btn" type="button" onclick="pickSheetPhoto()"><span data-edit>Upload Photo</span></button> <button class="sheet-photo-btn admin-only-photo-btn" type="button" onclick="addMegaLink()">🔗 Add Mega Link</button> <button class="sheet-photo-btn del-photo-btn" type="button" onclick="deleteSheetPhoto()"><span data-edit>Delete Photo</span></button></div></div>
+<div id="photoWrap" class="sheet-photo-wrap"><img id="sheet-photo" src="" alt="" onclick="pickSheetPhoto()"><div id="sheet-photo-empty" class="sheet-photo-empty"><span data-edit></span></div><div class="sheet-photo-btns"><button class="sheet-photo-btn" type="button" onclick="pickSheetPhoto()"><span data-edit>Upload Photo</span></button> <button class="sheet-photo-btn" type="button" onclick="addMegaLink()">🔗 Add Mega Link</button> <button class="sheet-photo-btn del-photo-btn" type="button" onclick="deleteSheetPhoto()"><span data-edit>Delete Photo</span></button></div></div>
 <button id="typeBtn" class="type-hint-btn" type="button" onclick="focusTyping()"><span data-edit>ನಿಮ್ಮ ಬರಹ/ಪೋಸ್ಟ್</span></button>
 <div id="sheet-text" class="full-edit" contenteditable="true"></div>
 <div id="contact-block" style="display:none">
@@ -181,50 +154,6 @@ window.askPassword = async function (targetId) {
 </div>
 <script>
 let currentSheet='';let titles={'nimma':'ನಿಮ್ಮ ಪೋಸ್ಟ್','samparka':'ಸಂಪರ್ಕ','bodhane':'ನಿಮ್ಮ ಬರಹ / ಪೋಸ್ಟ್ / ಫೋಟೋಸ್','jeevana':'ಜೀವನಚರಿತ್ರೆ','grantha':'ನೀವು ಓದಿದ ಪುಸ್ತಕ / ಗ್ರಂಥಗಳು','chitra':'ಚಿತ್ರಗಳು','video':'ವೀಡಿಯೋ ವೀಕ್ಷಿಸಿ'};
-  // === UPSTASH REDIS CONFIG ===
-// ⚠️ ಗಮನ: ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಓದಲು READONLY TOKEN, ಬರೆಯಲು ಮಾತ್ರ Write Token ಬಳಸಿ.
-// ಇಲ್ಲಿ ನಿಮ್ಮ Upstash ಟೋಕನ್ ಪೇಸ್ಟ್ ಮಾಡಿ:
-
-
-
-// ಸದ್ಯಕ್ಕೆ ಎರಡೂ ಆನ್ ಇರುತ್ತವೆ. ಡೇಟಾ migrate ಆದಮೇಲೆ USE_FIREBASE = false ಮಾಡಿ.
-
-
-async function redisSet(key, valueObj) {
-  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return false;
-  try {
-    const res = await fetch(`${REDIS_URL}/set/${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${REDIS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(valueObj),
-    });
-    const data = await res.json();
-    return data && data.result === "OK";
-  } catch (e) {
-    console.error("Redis SET error:", e);
-    return false;
-  }
-}
-
-async function redisGet(key) {
-  if (!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return null;
-  try {
-    const res = await fetch(`${REDIS_URL}/get/${encodeURIComponent(key)}`, {
-      headers: {
-        Authorization: `Bearer ${REDIS_TOKEN}`,
-      },
-    });
-    const data = await res.json();
-    if (!data || data.result == null) return null;
-    return typeof data.result === "string" ? JSON.parse(data.result) : data.result;
-  } catch (e) {
-    console.error("Redis GET error:", e);
-    return null;
-  }
-}
 let passStart=0;let passTimer=null;let passCount=null;let PASS_LIMIT=900;
 let currentPostIdx=-1;
 // ✅ ADDITION ONLY - Mega Link - ಬೇರೆ ಏನೂ ಬದಲಾಯಿಸಿಲ್ಲ
@@ -267,267 +196,106 @@ async function addMegaLink(){
   if(ok){ try{ localStorage.setItem('sheet-photo-mega-'+currentSheet, link); localStorage.setItem('sheet-photo-'+currentSheet, img.src); }catch(e){} alert("Mega Photo ಬಂತು ದೊರೆ! ✅"); }
 }
 async function addMegaLinkPost(i){
-  let link = prompt("ಈ ಪೋಸ್ಟ್‌ಗೆ MEGA ಫೋಟೋ ಲಿಂಕ್ ಹಾಕಿ:", MY_MEGA_LINK);
+  let link=prompt("ಈ ಪೋಸ್ಟ್‌ಗೆ MEGA ಫೋಟೋ ಲಿಂಕ್ ಹಾಕಿ:", MY_MEGA_LINK);
   if(!link) return;
-  link = link.trim();
+  link=link.trim();
   if(!/^https?:\/\/(www\.)?mega\.nz\/(file|folder)\//i.test(link)){
     alert('ದಯವಿಟ್ಟು ಸರಿಯಾದ MEGA ಫೈಲ್ ಲಿಂಕ್ ಹಾಕಿ.');
     return;
   }
-  let posts = getPosts();
+  let posts=getPosts();
   if(!posts[i]) return;
-  posts[i].megaLink = link;
-  posts[i].img = ''; // blob URL ಉಳಿಸಬೇಡಿ; MEGA ಲಿಂಕ್ ಮಾತ್ರ ಉಳಿಯುತ್ತದೆ.
+  posts[i].megaLink=link;
+  posts[i].img=''; // blob URL ಉಳಿಸಬೇಡಿ; MEGA ಲಿಂಕ್ ಮಾತ್ರ Firestoreನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.
   savePostsDirect(posts);
   renderPosts();
 }
-
-let postsLoadedOnce = false;
-
 async function addMegaLinkCorner(){
-  let link = prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
-  if(!link) return;
-  link = link.trim();
-  let img = document.getElementById('cornerPhoto');
-  let empty = document.getElementById('cornerPhotoEmpty');
-  if(empty) empty.style.display = 'none';
-  let ok = await loadMegaPhoto(link, img);
-  if(ok){
-    try{
-      localStorage.setItem('cornerPhoto', img.src);
-      localStorage.setItem('cornerMegaLink', link);
-    }catch(e){}
-  }
+  let link=prompt("Mega Link ಹಾಕು ದೊರೆ:", MY_MEGA_LINK);
+  if(!link) return; link=link.trim();
+  let img=document.getElementById('cornerPhoto');
+  let empty=document.getElementById('cornerPhotoEmpty');
+  if(empty) empty.style.display='none';
+  let ok=await loadMegaPhoto(link, img);
+  if(ok){ try{ localStorage.setItem('cornerPhoto', img.src); localStorage.setItem('cornerMegaLink', link); }catch(e){} }
 }
-
-function isEditing(){ return document.body.classList.contains('editing'); }
-function isOpenSheet(key){ if(!key) key = currentSheet; if(!key) return false; return key !== 'samparka' && key !== 'home'; }
-function fmt(s){ let m = Math.floor(s/60); let sec = s%60; return m + ":" + (sec<10 ? "0"+sec : sec); }
-function fmtDateTime(d){ let dd = new Date(d); let day = String(dd.getDate()).padStart(2,'0'); let mo = String(dd.getMonth()+1).padStart(2,'0'); let y = dd.getFullYear(); let h = dd.getHours(); let ap = h>=12 ? 'PM' : 'AM'; let hh = h%12 || 12; let mm = String(dd.getMinutes()).padStart(2,'0'); return day+'-'+mo+'-'+y+', '+hh+':'+mm+' '+ap; }
-function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function resetPassTimerOnActivity(){ if(!isEditing()) return; startPassTimer(); }
-function showAddBtns(){ let show = (currentSheet === 'nimma'); document.getElementById('addPostBtn').style.display = show ? 'block' : 'none'; document.getElementById('addPostBtnBottom').style.display = show ? 'block' : 'none'; }
-function forceNormalView(){ document.body.classList.remove('editing'); let eb = document.getElementById('edit-bar'); if(eb) eb.style.display = 'none'; let fs = document.getElementById('float-save'); if(fs) fs.style.display = 'none'; let dc = document.getElementById('delContactBtn'); if(dc) dc.style.display = 'none'; showAddBtns(); document.querySelectorAll('[data-edit]').forEach(e=>{ if(e.closest('#sheet-title') && isOpenSheet()){ e.contentEditable = true; } else { e.contentEditable = false; } }); if(isOpenSheet()){ document.getElementById('sheet-text').contentEditable = true; } else if(currentSheet === 'samparka'){ document.getElementById('sheet-text').contentEditable = false; } else { document.getElementById('sheet-text').contentEditable = true; } renderPosts(); }
-function handleLinkClick(e, a){ if(isEditing()){ e.preventDefault(); return false; } return true; }
-function navGo(key){ if(isEditing()){ return; } if(key == 'home'){ goHome(); return; } openSheet(key); }
-function goBack(){ if(isEditing()) return; closeSheet(); }
-function goHome(){ if(isEditing()) return; closeSheet(); document.getElementById('home').scrollIntoView({behavior:'smooth'}); }
-
-// === UPSTASH REDIS CONFIG (ಒಂದೇ ಕಡೆ) ===
-
-const REDIS_URL = "https://quiet-quail-219578.upstash.io";
-const REDIS_TOKEN = "xxxx"; // ನಿಮ್ಮ ನಿಜವಾದ Upstash REST Token ಇಲ್ಲೇ ಇರಲಿ
-const REDIS_POSTS_KEY = "ramana:nimma-posts";
-const USE_FIREBASE = false;
-const USE_REDIS = true;
-
-async function redisSet(key, valueObj){
-  if(!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return false;
-  try{
-    const res = await fetch(`${REDIS_URL}/set/${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${REDIS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(valueObj),
-    });
-    const data = await res.json();
-    return data && data.result === "OK";
-  }catch(e){
-    console.error("Redis SET error:", e);
-    return false;
-  }
-}
-async function redisGet(key){
-  if(!USE_REDIS || !REDIS_TOKEN || REDIS_TOKEN.includes("ಇಲ್ಲಿ_ಹಾಕಿ")) return null;
-  try{
-    const res = await fetch(`${REDIS_URL}/get/${encodeURIComponent(key)}`, {
-      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
-    });
-    const data = await res.json();
-    if(!data || data.result == null) return null;
-    return typeof data.result === "string" ? JSON.parse(data.result) : data.result;
-  }catch(e){
-    console.error("Redis GET error:", e);
-    return null;
-  }
-}
-
-window.addEventListener("load", function(){
-  forceNormalView();
-  loadCornerPhoto();
-  loadPostsFromFirebase();
-});
-
-document.addEventListener('input', function(e){ resetPassTimerOnActivity(); });
-document.addEventListener('paste', function(e){ resetPassTimerOnActivity(); });
-
+function isEditing(){return document.body.classList.contains('editing');}
+function isOpenSheet(key){if(!key)key=currentSheet;if(!key) return false;return key!=='samparka' && key!=='home';}
+function fmt(s){let m=Math.floor(s/60);let sec=s%60;return m+":"+(sec<10?"0"+sec:sec);}
+function fmtDateTime(d){let dd=new Date(d);let day=String(dd.getDate()).padStart(2,'0');let mo=String(dd.getMonth()+1).padStart(2,'0');let y=dd.getFullYear();let h=dd.getHours();let ap=h>=12?'PM':'AM';let hh=h%12||12;let mm=String(dd.getMinutes()).padStart(2,'0');return day+'-'+mo+'-'+y+', '+hh+':'+mm+' '+ap;}
+function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function resetPassTimerOnActivity(){if(!isEditing())return;startPassTimer();}
+function showAddBtns(){let show=(currentSheet==='nimma');document.getElementById('addPostBtn').style.display=show?'block':'none';document.getElementById('addPostBtnBottom').style.display=show?'block':'none';}
+function forceNormalView(){document.body.classList.remove('editing');let eb=document.getElementById('edit-bar');if(eb)eb.style.display='none';let fs=document.getElementById('float-save');if(fs)fs.style.display='none';let dc=document.getElementById('delContactBtn');if(dc)dc.style.display='none';showAddBtns();document.querySelectorAll('[data-edit]').forEach(e=>{if(e.closest('#sheet-title') && isOpenSheet()){e.contentEditable=true;}else{e.contentEditable=false;}});if(isOpenSheet()){document.getElementById('sheet-text').contentEditable=true;}else if(currentSheet==='samparka'){document.getElementById('sheet-text').contentEditable=false;}else{document.getElementById('sheet-text').contentEditable=true;}renderPosts();}
+function handleLinkClick(e,a){if(isEditing()){e.preventDefault();return false;}return true;}
+function navGo(key){if(isEditing()){return;}if(key=='home'){goHome();return;}openSheet(key);}
+function goBack(){if(isEditing())return;closeSheet();}
+function goHome(){if(isEditing())return;closeSheet();document.getElementById('home').scrollIntoView({behavior:'smooth'});}
+window.addEventListener('load',function(){forceNormalView();loadCornerPhoto();});
+document.addEventListener('input',function(e){resetPassTimerOnActivity();});
+document.addEventListener('paste',function(e){resetPassTimerOnActivity();});
 function loadCornerPhoto(){
   let p = localStorage.getItem('cornerPhoto');
   let img = document.getElementById('cornerPhoto');
   let empty = document.getElementById('cornerPhotoEmpty');
   if(p && img){ img.src = p; }
-  if(img && img.getAttribute('src')){ img.style.display = 'block'; if(empty) empty.style.display = 'none'; }
-  else { if(img) img.style.display = 'none'; if(empty) empty.style.display = 'flex'; }
+  if(img && img.getAttribute('src')){ img.style.display='block'; if(empty) empty.style.display='none'; }
+  else { if(img) img.style.display='none'; if(empty) empty.style.display='flex'; }
 }
-
 function pickCornerPhoto(){
+  // ✅ ADDITION - System ಬೇಕಾ Mega ಬೇಕಾ ಕೇಳು, ಹಳೆ System ಹಾಗೇ ಇದೆ
   let c = confirm("OK = System Files (Computer)\nCancel = Mega Link");
   if(c){ document.getElementById('cornerFileInput').click(); }
   else { addMegaLinkCorner(); }
 }
-
-function deleteCornerPhoto(){
-  if(!isEditing()) return;
-  if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return;
-  try{ localStorage.removeItem('cornerPhoto'); }catch(e){}
-  loadCornerPhoto();
-}
-
+function deleteCornerPhoto(){ if(!isEditing()) return; if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return; try{ localStorage.removeItem('cornerPhoto'); }catch(e){} loadCornerPhoto(); }
 document.getElementById('cornerFileInput').addEventListener('change', function(e){
   let f = e.target.files[0]; if(!f) return;
-  let r = new FileReader();
-  r.onload = function(){ try{ localStorage.setItem('cornerPhoto', r.result); }catch(err){} loadCornerPhoto(); };
-  r.readAsDataURL(f);
+  let r = new FileReader(); r.onload = function(){ try{ localStorage.setItem('cornerPhoto', r.result); }catch(err){} loadCornerPhoto(); }; r.readAsDataURL(f);
 });
-
-function startPassTimer(){ passStart = Date.now(); stopPassTimer(); updatePassTimer(); passCount = setInterval(updatePassTimer, 1000); passTimer = setTimeout(()=>{ autoLock(); }, PASS_LIMIT*1000); }
-function updatePassTimer(){ let used = Math.floor((Date.now()-passStart)/1000); let left = PASS_LIMIT - used; if(left<0) left = 0; let info = document.getElementById('idle-info'); if(info) info.innerText = fmt(left); }
-function stopPassTimer(){ clearTimeout(passTimer); clearInterval(passCount); }
-function enableEditMode(){ document.body.classList.add('editing'); let bar = document.getElementById('edit-bar'); if(bar) bar.style.display = 'block'; let fs = document.getElementById('float-save'); if(fs) fs.style.display = 'block'; let dc = document.getElementById('delContactBtn'); if(dc && currentSheet === 'samparka') dc.style.display = 'inline-block'; enableTotalEdit(); startPassTimer(); }
-function enableTotalEdit(){ document.querySelectorAll('[data-edit]').forEach(e=>{ e.contentEditable = true; }); document.getElementById('sheet-text').contentEditable = true; showAddBtns(); renderPosts(); }
-function autoLock(){ if(!isEditing()) return; saveAllSilent(); forceNormalView(); stopPassTimer(); }
-function updateGmail(){ let m = document.getElementById('mailInput').value.trim(); document.getElementById('gmailLink').href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(m) + "&su=Guest%20House%20Booking"; }
-function deleteContact(){ if(isEditing()){ document.getElementById('contact-block').innerHTML = '<p style="text-align:center;color:#F5D67A;padding:20px">Contact Box Removed.</p>'; saveSheet(); } }
-function focusTyping(){ if(currentSheet === 'samparka') return; if(currentSheet === 'nimma'){ let els = document.querySelectorAll('.post-text'); if(els.length) els[els.length-1].focus(); return; } let el = document.getElementById('sheet-text'); el.focus(); let r = document.createRange(); r.selectNodeContents(el); r.collapse(false); let s = window.getSelection(); s.removeAllRanges(); s.addRange(r); el.scrollIntoView({behavior:'smooth', block:'center'}); }
-
+function startPassTimer(){passStart=Date.now();stopPassTimer();updatePassTimer();passCount=setInterval(updatePassTimer,1000);passTimer=setTimeout(()=>{autoLock();},PASS_LIMIT*1000);}
+function updatePassTimer(){let used=Math.floor((Date.now()-passStart)/1000);let left=PASS_LIMIT-used;if(left<0)left=0;let info=document.getElementById('idle-info');if(info)info.innerText=fmt(left);}
+function stopPassTimer(){clearTimeout(passTimer);clearInterval(passCount);}
+function enableEditMode(){ document.body.classList.add('editing'); let bar=document.getElementById('edit-bar'); if(bar) bar.style.display='block'; let fs=document.getElementById('float-save'); if(fs) fs.style.display='block'; let dc=document.getElementById('delContactBtn'); if(dc && currentSheet==='samparka') dc.style.display='inline-block'; enableTotalEdit(); startPassTimer(); }
+function enableTotalEdit(){document.querySelectorAll('[data-edit]').forEach(e=>{e.contentEditable=true;});document.getElementById('sheet-text').contentEditable=true;showAddBtns();renderPosts();}
+function autoLock(){if(!isEditing())return;saveAllSilent();forceNormalView();stopPassTimer();}
+function updateGmail(){let m=document.getElementById('mailInput').value.trim();document.getElementById('gmailLink').href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(m)+"&su=Guest%20House%20Booking";}
+function deleteContact(){if(isEditing()){document.getElementById('contact-block').innerHTML='<p style="text-align:center;color:#F5D67A;padding:20px">Contact Box Removed.</p>';saveSheet();}}
+function focusTyping(){if(currentSheet==='samparka')return;if(currentSheet==='nimma'){let els=document.querySelectorAll('.post-text');if(els.length)els[els.length-1].focus();return;}let el=document.getElementById('sheet-text');el.focus();let r=document.createRange();r.selectNodeContents(el);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);el.scrollIntoView({behavior:'smooth',block:'center'});}
 let cachedPosts = [];
 function getPosts(){ return cachedPosts; }
-
-function savePosts(){
-  try{
-    let els = document.querySelectorAll('.post-text');
-    let ps = getPosts();
-    els.forEach((el, i)=>{ if(ps[i]) ps[i].text = el.innerHTML; });
-    localStorage.setItem('posts', JSON.stringify(getPosts()));
-    savePostsDirect(getPosts());
-  }catch(e){}
-}
-
-async function savePostsDirect(posts){
-  cachedPosts = posts;
-  if(USE_REDIS){
-    redisSet(REDIS_POSTS_KEY, posts);
-  }
-  if(USE_FIREBASE){
-    try{
-      if(typeof db !== "undefined" && db){
-        db.collection("site").doc("nimma-posts").set({ posts: posts });
-      }
-    }catch(e){
-      console.error("Firebase save error:", e);
-    }
-  }
-}
-
-async function loadPostsFromRedis(){
-  if(!USE_REDIS) return false;
-  const rPosts = await redisGet(REDIS_POSTS_KEY);
-  if(Array.isArray(rPosts) && rPosts.length > 0){
-    cachedPosts = rPosts;
-    postsLoadedOnce = true;
-    renderPosts();
-    return true;
-  }
-  return false;
-}
-
-function loadPostsFromFirebase(){
-  loadPostsFromRedis().then(function(foundInRedis){
-    if(foundInRedis && !USE_FIREBASE) return;
-    if(!USE_FIREBASE) return;
-    try{
-      if(typeof db !== 'undefined' && db){
-        db.collection('site').doc('nimma-posts').onSnapshot(function(doc){
-          try{
-            if(doc && doc.exists){
-              var d = doc.data();
-              if(d && d.posts){
-                cachedPosts = d.posts;
-                postsLoadedOnce = true;
-                if(USE_REDIS && !foundInRedis){
-                  redisSet(REDIS_POSTS_KEY, d.posts);
-                }
-                renderPosts();
-              }
-            }
-          }catch(e){}
-        });
-      }
-    }catch(e){}
-  });
-}
-
+function savePosts(){try{let els=document.querySelectorAll('.post-text');let ps=getPosts();els.forEach((el,i)=>{if(ps[i])ps[i].text=el.innerHTML;});localStorage.setItem('posts',JSON.stringify(getPosts()));savePostsDirect(getPosts());}catch(e){}}
+function savePostsDirect(posts){try{if(typeof db!=='undefined' && db){db.collection('site').doc('nimma-posts').set({posts:posts});}}catch(e){}}
+function loadPostsFromFirebase(){ try{ if(typeof db!=='undefined' && db){ db.collection('site').doc('nimma-posts').onSnapshot(function(doc){ try{ if(doc && doc.exists){ var d = doc.data(); if(d && d.posts){ cachedPosts = d.posts; renderPosts(); } } }catch(e){} }); } }catch(e){} }
 function renderPosts(){
-  let area = document.getElementById('posts-area');
-  if(!area) return;
-  let posts = getPosts();
-  if(currentSheet !== 'nimma'){ area.innerHTML = ''; return; }
-  if(posts.length === 0){
-    if(!postsLoadedOnce) return;
-    cachedPosts = [{ img:'', megaLink:'', text:'', dt:new Date().toISOString(), likes:0, liked:false, comments:[] }];
-    posts = cachedPosts;
+  let area=document.getElementById('posts-area');
+  if(!area)return;
+  let posts=getPosts();
+  if(currentSheet!=='nimma'){area.innerHTML='';return;}
+  if(posts.length===0){
+    cachedPosts=[{img:'',megaLink:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]}];
+    posts=cachedPosts;
+    savePostsDirect(posts);
   }
-  area.innerHTML = '';
-  posts.forEach(function(p, i){
-    let div = document.createElement('div');
-    div.className = 'post-box';
-    div.dataset.dt = p.dt;
-    div.dataset.idx = i;
-    let commentsHtml = (p.comments || []).map(function(c){
-      return '<div class="comment-item">' + escapeHtml(c.text) + '<small>' + fmtDateTime(c.dt) + '</small></div>';
-    }).join('');
-    let savedImage = p.megaLink ? '' : (p.img || '');
-    div.innerHTML =
-      '<img class="post-img" src="' + savedImage + '" style="display:' + (savedImage ? 'block' : 'none') + '" alt="Post photo">' +
-      '<div class="post-btns">' +
-        '<button class="sheet-photo-btn admin-only-photo-btn" type="button" onclick="pickPostPhoto(' + i + ')">Upload Photo</button> ' +
-        '<button class="sheet-photo-btn admin-only-photo-btn" type="button" onclick="addMegaLinkPost(' + i + ')">🔗 Add Mega Link</button> ' +
-        '<button class="del-post-photo-btn" type="button" onclick="deletePostPhoto(' + i + ')">Delete Photo</button> ' +
-        '<button class="del-post-btn" type="button" onclick="deletePost(' + i + ')">Delete Post</button>' +
-      '</div>' +
-      '<div class="post-text" contenteditable="true">' + (p.text || '') + '</div>' +
-      '<div class="post-date">' + fmtDateTime(p.dt) + '</div>' +
-      '<div class="like-bar">' +
-        '<button class="like-btn ' + (p.liked ? 'liked' : '') + '" type="button" onclick="toggleLike(' + i + ',this)">' + (p.liked ? '❤️ Liked' : '🤍 Like') + '</button>' +
-        '<span class="like-count">' + (p.likes || 0) + ' Likes</span>' +
-        '<button class="comment-btn" type="button" onclick="focusComment(' + i + ')">💬 Comment (' + (p.comments || []).length + ')</button>' +
-        '<button class="audio-btn" type="button" onclick="speakPost(' + i + ')">🔊 ಬರಹ ಕೇಳಿ</button>' +
-        '<button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button>' +
-        '<button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button>' +
-        '<span class="audio-status" id="audio-status-' + i + '" aria-live="polite"></span>' +
-      '</div>' +
-      '<div class="comment-area">' +
-        '<div class="comment-list">' + commentsHtml + '</div>' +
-        '<div class="comment-row">' +
-          '<input class="comment-input" id="comment-input-' + i + '" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment(' + i + ')}">' +
-          '<button class="comment-post-btn" type="button" onclick="addComment(' + i + ')">Post</button>' +
-        '</div>' +
-      '</div>';
+  area.innerHTML='';
+  posts.forEach(function(p,i){
+    let div=document.createElement('div');
+    div.className='post-box'; div.dataset.dt=p.dt; div.dataset.idx=i;
+    let commentsHtml=(p.comments||[]).map(function(c){return '<div class="comment-item">'+escapeHtml(c.text)+'<small>'+fmtDateTime(c.dt)+'</small></div>';}).join('');
+    let savedImage = p.megaLink ? '' : (p.img||'');
+    div.innerHTML='<img class="post-img" src="'+savedImage+'" style="display:'+(savedImage?'block':'none')+'" alt="Post photo"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="sheet-photo-btn" type="button" onclick="addMegaLinkPost('+i+')">🔗 Add Mega Link</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="true">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button><button class="audio-btn" type="button" onclick="speakPost('+i+')">🔊 ಬರಹ ಕೇಳಿ</button><button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button><button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button><span class="audio-status" id="audio-status-'+i+'" aria-live="polite"></span></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
     area.appendChild(div);
     if(p.megaLink){
-      let img = div.querySelector('.post-img');
-      loadMegaPhoto(p.megaLink, img, true);
+      let img=div.querySelector('.post-img');
+      loadMegaPhoto(p.megaLink,img,true);
     }
   });
 }
-
 let activePostAudioIndex = -1;
 function getPostPlainText(postHtml){
   let holder = document.createElement('div');
   holder.innerHTML = postHtml || '';
-  holder.querySelectorAll('script,style').forEach(function(el){ el.remove(); });
+  holder.querySelectorAll('script,style').forEach(function(el){el.remove();});
   return (holder.innerText || holder.textContent || '').replace(/\s+/g,' ').trim();
 }
 function setPostAudioStatus(index, message){
@@ -542,7 +310,10 @@ function speakPost(index){
   let posts = getPosts();
   if(!posts[index]) return;
   let text = getPostPlainText(posts[index].text);
-  if(!text){ alert('ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಓದಲು ಬರಹ ಇಲ್ಲ.'); return; }
+  if(!text){
+    alert('ಈ ಪೋಸ್ಟ್‌ನಲ್ಲಿ ಓದಲು ಬರಹ ಇಲ್ಲ.');
+    return;
+  }
   window.speechSynthesis.cancel();
   activePostAudioIndex = index;
   let utterance = new SpeechSynthesisUtterance(text);
@@ -550,11 +321,13 @@ function speakPost(index){
   utterance.rate = 0.9;
   utterance.pitch = 1;
   let voices = window.speechSynthesis.getVoices();
-  let kannadaVoice = voices.find(function(v){ return /^kn([-_]|$)/i.test(v.lang); });
+  let kannadaVoice = voices.find(function(v){return /^kn([-_]|$)/i.test(v.lang);});
   if(kannadaVoice) utterance.voice = kannadaVoice;
-  utterance.onstart = function(){ setPostAudioStatus(index, '🔊 ಓದುತ್ತಿದೆ…'); };
-  utterance.onend = function(){ setPostAudioStatus(index, 'ಓದುವುದು ಮುಗಿದಿದೆ'); };
-  utterance.onerror = function(){ setPostAudioStatus(index, 'Audio ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ'); };
+  utterance.onstart = function(){setPostAudioStatus(index, '🔊 ಓದುತ್ತಿದೆ…');};
+  utterance.onend = function(){setPostAudioStatus(index, 'ಓದುವುದು ಮುಗಿದಿದೆ');};
+  utterance.onerror = function(){
+    setPostAudioStatus(index, 'Audio ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ');
+  };
   window.speechSynthesis.speak(utterance);
 }
 function pausePostAudio(){
@@ -572,75 +345,12 @@ function stopPostAudio(){
   if(activePostAudioIndex >= 0) setPostAudioStatus(activePostAudioIndex, 'ನಿಲ್ಲಿಸಲಾಗಿದೆ');
   activePostAudioIndex = -1;
 }
-function toggleLike(i, btn){
-  let posts = getPosts();
-  if(!posts[i]) return;
-  if(posts[i].liked){ posts[i].liked = false; posts[i].likes = Math.max(0, (posts[i].likes || 0) - 1); }
-  else { posts[i].liked = true; posts[i].likes = (posts[i].likes || 0) + 1; }
-  savePostsDirect(posts);
-  renderPosts();
-}
-function focusComment(i){
-  let inp = document.getElementById('comment-input-' + i);
-  if(inp){ inp.focus(); inp.scrollIntoView({behavior:'smooth', block:'center'}); }
-}
-function addComment(i){
-  let inp = document.getElementById('comment-input-' + i);
-  if(!inp) return;
-  let txt = inp.value.trim();
-  if(!txt) return;
-  let posts = getPosts();
-  if(!posts[i]) return;
-  posts[i].comments.push({ text: txt, dt: new Date().toISOString() });
-  savePostsDirect(posts);
-  renderPosts();
-}
-function addPost(){
-  let posts = getPosts();
-  posts.push({ img:'', megaLink:'', text:'', dt:new Date().toISOString(), likes:0, liked:false, comments:[] });
-  savePostsDirect(posts);
-  renderPosts();
-  setTimeout(function(){
-    let els = document.querySelectorAll('.post-box');
-    if(els.length) els[els.length-1].scrollIntoView({behavior:'smooth', block:'start'});
-    let txts = document.querySelectorAll('.post-text');
-    if(txts.length) txts[txts.length-1].focus();
-  }, 100);
-}
-function addPost(){
-  let posts = getPosts();
-  posts.push({img:'', megaLink:'', text:'', dt:new Date().toISOString(), likes:0, liked:false, comments:[]});
-  savePostsDirect(posts);
-  renderPosts();
-  setTimeout(function(){
-    let els = document.querySelectorAll('.post-box');
-    if(els.length) els[els.length-1].scrollIntoView({behavior:'smooth', block:'start'});
-    let txts = document.querySelectorAll('.post-text');
-    if(txts.length) txts[txts.length-1].focus();
-  }, 100);
-}
-
-function deletePost(i){
-  if(!isEditing()) return;
-  let posts = getPosts();
-  if(!posts[i]) return;
-  if(!confirm('ಈ ಪೋಸ್ಟ್ Delete ಮಾಡಬೇಕಾ?')) return;
-  posts.splice(i, 1);
-  savePostsDirect(posts);
-  renderPosts();
-}
-
-function deletePostPhoto(i){
-  if(!isEditing()) return;
-  let posts = getPosts();
-  if(!posts[i]) return;
-  if(!confirm('Photo Delete ಮಾಡಬೇಕಾ?')) return;
-  posts[i].img = '';
-  posts[i].megaLink = '';
-  savePostsDirect(posts);
-  renderPosts();
-}
-
+function toggleLike(i,btn){let posts=getPosts();if(!posts[i])return;if(posts[i].liked){posts[i].liked=false;posts[i].likes=Math.max(0,(posts[i].likes||0)-1);}else{posts[i].liked=true;posts[i].likes=(posts[i].likes||0)+1;}savePostsDirect(posts);renderPosts();}
+function focusComment(i){let inp=document.getElementById('comment-input-'+i);if(inp){inp.focus();inp.scrollIntoView({behavior:'smooth',block:'center'});}}
+function addComment(i){let inp=document.getElementById('comment-input-'+i);if(!inp)return;let txt=inp.value.trim();if(!txt)return;let posts=getPosts();if(!posts[i])return;posts[i].comments.push({text:txt,dt:new Date().toISOString()});savePostsDirect(posts);renderPosts();}
+function addPost(){let posts=getPosts();posts.push({img:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]});savePostsDirect(posts);renderPosts();setTimeout(function(){let els=document.querySelectorAll('.post-box');if(els.length)els[els.length-1].scrollIntoView({behavior:'smooth',block:'start'});let txts=document.querySelectorAll('.post-text');if(txts.length)txts[txts.length-1].focus();},100);}
+function deletePost(i){if(!isEditing())return;if(!confirm('ಈ Post Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();posts.splice(i,1);savePostsDirect(posts);renderPosts();}
+function deletePostPhoto(i){if(!isEditing())return;if(!confirm('ಈ Photo Delete ಮಾಡಬೇಕಾ?')) return;let posts=getPosts();if(posts[i]){posts[i].img='';posts[i].megaLink='';savePostsDirect(posts);renderPosts();}}
 function pickPostPhoto(i){currentPostIdx=i;if(currentSheet==='samparka'&&!isEditing())return;let inp=document.getElementById('postFileInput');inp.value='';inp.click();}
 document.getElementById('postFileInput').addEventListener('change',function(e){let f=e.target.files[0];if(!f||currentPostIdx<0)return;let r=new FileReader();r.onload=function(ev){let posts=getPosts();if(posts[currentPostIdx]){posts[currentPostIdx].img=ev.target.result;posts[currentPostIdx].megaLink='';savePostsDirect(posts);renderPosts();}};r.readAsDataURL(f);e.target.value='';});
 function openSheet(key){currentSheet=key;try{let t=localStorage.getItem('sheet-title-'+key)||titles[key]||key;let st=document.querySelector('#sheet-title [data-edit]');if(st)st.innerText=t;else document.getElementById('sheet-title').innerText=t;}catch(err){document.getElementById('sheet-title').innerText=titles[key]||key;}let s='';try{s=localStorage.getItem('sheet-'+key)||'';}catch(err){s='';}document.getElementById('sheet-text').innerHTML=s;let open=isOpenSheet(key);document.getElementById('sheet-text').contentEditable=open;let titleEl=document.querySelector('#sheet-title [data-edit]');if(titleEl)titleEl.contentEditable=open||isEditing();document.getElementById('sheet-msg').innerHTML='';let isSam=key=='samparka';let isNimma=key=='nimma';document.getElementById('contact-block').style.display=isSam?'block':'none';document.getElementById('photoWrap').style.display=(isSam||isNimma)?'none':'block';document.getElementById('typeBtn').style.display=(isSam||isNimma)?'none':'block';document.getElementById('sheet-text').style.display=(isSam||isNimma)?'none':'block';document.getElementById('posts-area').style.display=isNimma?'block':'none';showAddBtns();if(isNimma)renderPosts();let saveBtn=document.querySelector('.full-save');if(saveBtn)saveBtn.style.display=isSam&&!isEditing()?'none':'block';loadSheetPhoto();let fp=document.getElementById('full-page');fp.classList.add('open');fp.style.display='flex';document.body.style.overflow='hidden';fp.scrollTop=0;}
@@ -662,233 +372,28 @@ forceNormalView();loadCornerPhoto();
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="./ramana-posts.js"></script>
 <script>
-(() => {
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyBsHc-KypMv0uOghhy71hBotZD6dZjqtog",
-    authDomain: "sri-ramana-kannada-website.firebaseapp.com",
-    projectId: "sri-ramana-kannada-website",
-    storageBucket: "sri-ramana-kannada-website.firebasestorage.app",
-    messagingSenderId: "200509926521",
-    appId: "1:200509926521:web:920cbeb9eecd0ba65a78a8",
-    measurementId: "G-K4Z9FDBHW6"
-  };
-
-  function getFirestoreDb() {
-    try {
-      if (typeof firebase === "undefined" || !firebase.firestore) return null;
-      if (!firebase.apps || !firebase.apps.length) {
-        firebase.initializeApp(FIREBASE_CONFIG);
-      }
-      return firebase.firestore();
-    } catch (e) {
-      console.error("Firestore init failed:", e);
-      return null;
-    }
-  }
-
-  function collectPostsFromDomFallback(baseList) {
-    const list = Array.isArray(baseList) ? baseList.map((p) => ({ ...p })) : [];
-    const boxes = document.querySelectorAll(".post-box");
-    if (!boxes.length) return list;
-
-    boxes.forEach((box, idx) => {
-      const txtEl = box.querySelector(".post-text");
-      const megaEl = box.querySelector("[data-mega-link], .mega-link, a[href*='mega.nz']");
-      const text = txtEl ? (txtEl.innerHTML ?? txtEl.value ?? txtEl.textContent ?? "") : undefined;
-      const domMega = megaEl ? (megaEl.value ?? megaEl.href ?? megaEl.textContent ?? "").trim() : "";
-
-      if (!list[idx]) {
-        list[idx] = {
-          img: "",
-          megaLink: domMega || "",
-          text: text ?? "",
-          dt: new Date().toISOString(),
-          likes: 0,
-          liked: false,
-          comments: []
-        };
-      } else {
-        if (typeof text === "string" && text.replace(/<[^>]*>/g, "").trim() !== "") {
-          list[idx].text = text;
-        }
-        if (!list[idx].megaLink && domMega) list[idx].megaLink = domMega;
-      }
-    });
-
-    return list;
-  }
-
-  function getBestPostsList(explicitList) {
-    const candidates = [
-      Array.isArray(explicitList) ? explicitList : null,
-      typeof getPosts === "function" && Array.isArray(getPosts()) ? getPosts() : null,
-      Array.isArray(window.cachedPosts) ? window.cachedPosts : null,
-      typeof cachedPosts !== "undefined" && Array.isArray(cachedPosts) ? cachedPosts : null,
-      (() => {
-        try {
-          const parsed = JSON.parse(localStorage.getItem("posts") || "[]");
-          return Array.isArray(parsed) ? parsed : null;
-        } catch (_) {
-          return null;
-        }
-      })()
-    ].filter(Boolean);
-
-    let best = candidates[0] || [];
-    for (const arr of candidates) {
-      if (arr.length > best.length) best = arr;
-    }
-    return collectPostsFromDomFallback(best);
-  }
-
-  function setLocalAndCache(posts) {
-    const list = Array.isArray(posts) ? posts : [];
-    window.cachedPosts = list;
-    try { cachedPosts = list; } catch (_) {}
-    try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
-  }
-
-  function showPostsArea() {
-    try { currentSheet = "nimma"; } catch (_) {}
-    window.postsLoadedOnce = true;
-    try { postsLoadedOnce = true; } catch (_) {}
-
-    if (typeof renderPosts === "function") renderPosts();
-
-    let el = document.getElementById("posts-area");
-    while (el && el !== document.body) {
-      if (getComputedStyle(el).display === "none") el.style.display = "block";
-      el = el.parentElement;
-    }
-  }
-
-  async function savePostsToFirestore(posts) {
-    const db = getFirestoreDb();
-    if (!db) return null;
-
-    const safePosts = (Array.isArray(posts) ? posts : []).map((p) => ({
-      img: typeof p?.img === "string" && p.img.startsWith("data:") ? "" : (p?.img || ""),
-      megaLink: p?.megaLink || "",
-      text: p?.text || "",
-      dt: p?.dt || new Date().toISOString(),
-      likes: Number(p?.likes || 0),
-      liked: Boolean(p?.liked),
-      comments: Array.isArray(p?.comments) ? p.comments : []
-    }));
-
-    await db.collection("site").doc("posts").set(
-      {
-        posts: safePosts,
-        count: safePosts.length,
-        updatedAt: new Date().toISOString()
-      },
-      { merge: true }
-    );
-    return { ok: true, count: safePosts.length };
-  }
-
-  async function hydratePostsFromFirestore() {
-    const db = getFirestoreDb();
-    if (!db) return [];
-    const snap = await db.collection("site").doc("posts").get();
-    if (!snap.exists) return [];
-    const data = snap.data() || {};
-    return Array.isArray(data.posts) ? data.posts : [];
-  }
-
-  async function hydratePostsFromApi() {
-    let redisPosts = [];
-    let fsPosts = [];
-
-    try {
-      const res = await fetch("/api/posts", { cache: "no-store" });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.posts)) redisPosts = data.posts;
-      }
-    } catch (e) {
-      console.error("Redis hydrate failed:", e);
-    }
-
-    try {
-      fsPosts = await hydratePostsFromFirestore();
-    } catch (e) {
-      console.error("Firestore hydrate failed:", e);
-    }
-
-    const chosen = fsPosts.length > redisPosts.length ? fsPosts : (redisPosts.length ? redisPosts : fsPosts);
-    if (chosen.length) {
-      setLocalAndCache(chosen);
-      showPostsArea();
-    }
-  }
-
-async function savePostsToApi(posts) {
-  const list = getBestPostsList(posts);
-  setLocalAndCache(list);
-
-  const results = await Promise.allSettled([
-    (async () => {
-      const res = await fetch("/api/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ posts: list }),
-        cache: "no-store"
-      });
-      if (!res.ok) throw new Error("Redis save failed: " + res.status);
-      return await res.json();
-    })(),
-    savePostsToFirestore(list)
-  ]);
-
-  const redisOk = results[0].status === "fulfilled";
-  const fsOk = results[1].status === "fulfilled";
-
-  if (!redisOk) console.error("Redis sync error:", results[0].reason);
-  if (!fsOk) console.error("Firestore sync error:", results[1].reason);
-
-  if (!redisOk && !fsOk) {
-    throw new Error("Both Redis and Firestore save failed");
-  }
-
-  return { ok: true, count: list.length, redisOk, fsOk };
-} // ← இந்த closing brace தான் விடுபட்டிருந்தது
-
-window.hydratePostsFromApi = hydratePostsFromApi;
-window.savePostsToApi = savePostsToApi;
-</script>
-
-<script>
-let postSaveQueue = Promise.resolve();
-
-window.savePostsDirect = function(posts) {
-  const list = Array.isArray(posts) ? posts : [];
-  try { cachedPosts = list; } catch (_) {}
-  window.cachedPosts = list;
-  try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
-
-  const snapshot = JSON.parse(JSON.stringify(list));
-
-  postSaveQueue = postSaveQueue
-    .catch(() => {})
-    .then(async () => {
-      if (typeof window.savePostsToApi !== "function") {
-        throw new Error("API Save function ಸಿಗಲಿಲ್ಲ");
-      }
-      await window.savePostsToApi(snapshot);
-      console.log("✅ Posts Saved (Redis + Firestore):", snapshot.length);
-      return true;
-    })
-    .catch(err => {
-      console.error("❌ Save Failed:", err);
-      alert("Post Save ಆಗಲಿಲ್ಲ: " + err.message);
-      return false;
-    });
-
-  return postSaveQueue;
+const firebaseConfig = {
+  apiKey: "AIzaSyBsHc-KypMv0uOghhy71hBotZD6dZjqtog",
+  authDomain: "sri-ramana-kannada-website.firebaseapp.com",
+  projectId: "sri-ramana-kannada-website",
+  storageBucket: "sri-ramana-kannada-website.firebasestorage.app",
+  messagingSenderId: "200509926521",
+  appId: "1:200509926521:web:920cbeb9eecd0ba65a78a8"
 };
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
+loadPostsFromFirebase();
+async function askPassword(targetId){
+  let p = prompt("Admin Password :"); if(!p) return;
+  try{ await firebase.auth().signInWithEmailAndPassword("sunilvodaidea@gmail.com", p); }catch(e){ alert("Login Error: " + e.code + " - " + e.message); return; }
+  alert("Login Success ! ಈಗ Edit Open "); enableEditMode();
+  if(targetId){ let el = document.getElementById(targetId); if(el){ el.style.display='block'; el.scrollIntoView({behavior:'smooth'}); } }
+}
+function openBaraha(){ askPassword('nimma-baraha'); }
+function openSamparka(){ askPassword('samparka'); }
+async function googleLogin(){
+try{ var provider = new firebase.auth.GoogleAuthProvider(); await firebase.auth().signInWithPopup(provider); alert("Login Success ! Edit Open "); enableEditMode(); } catch(e){ alert("Login Error: " + e.message); }
+}
 </script>
-</body>
 </html>
