@@ -85,59 +85,71 @@ async function savePostsToApi(posts) {
   try { cachedPosts = list; } catch (_) {}
   try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
 
-  console.log("⏳ Saving posts (Redis + Firestore) -> count:", list.length);
+  console.log("⏳ [POST SAVE] count:", list.length);
 
-  const tasks = [
-    (async () => {
-      const res = await fetch("/api/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ posts: list }),
-        cache: "no-store"
-      });
-      if (!res.ok) {
-        const bodyText = await res.text().catch(() => "");
-        throw new Error("HTTP " + res.status + (bodyText ? " - " + bodyText : ""));
-      }
-      return await res.json();
-    })()
-  ];
+  // 1) Firestore (site/posts) - ಮೊದಲು ಖಚಿತವಾಗಿ save ಮಾಡಿ
+  let fsOk = false;
+  let fsResult = null;
+  try {
+    const fsFn =
+      window.savePostsToFirestore ||
+      (typeof savePostsToFirestore === "function" ? savePostsToFirestore : null);
 
-  if (typeof window.savePostsToFirestore === "function") {
-    tasks.push(window.savePostsToFirestore(list));
-  }
-
-  const [redisRes, fsRes] = await Promise.allSettled(tasks);
-
-  const redisOk = redisRes && redisRes.status === "fulfilled";
-  const fsOk = fsRes ? fsRes.status === "fulfilled" : false;
-
-  if (redisOk) {
-    console.log("✅ Redis POST OK:", redisRes.value);
-  } else {
-    console.error("❌ Redis POST FAIL:", redisRes && redisRes.reason);
-  }
-
-  if (fsRes) {
-    if (fsOk) {
-      console.log("✅ Firestore OK (site/posts):", fsRes.value);
+    if (fsFn) {
+      fsResult = await fsFn(list);
+      fsOk = true;
+      console.log("✅ [POST SAVE] Firestore OK (site/posts):", fsResult);
+    } else if (typeof firebase !== "undefined" && firebase.firestore) {
+      const db = firebase.firestore();
+      const safePosts = list.map((p) => ({
+        img: typeof p?.img === "string" && p.img.startsWith("data:") ? "" : (p?.img || ""),
+        megaLink: p?.megaLink || "",
+        text: p?.text || "",
+        dt: p?.dt || new Date().toISOString(),
+        likes: Number(p?.likes || 0),
+        liked: Boolean(p?.liked),
+        comments: Array.isArray(p?.comments) ? p.comments : []
+      }));
+      await db.collection("site").doc("posts").set(
+        { posts: safePosts, count: safePosts.length, updatedAt: new Date().toISOString() },
+        { merge: true }
+      );
+      fsOk = true;
+      fsResult = { ok: true, count: safePosts.length };
+      console.log("✅ [POST SAVE] Firestore Direct OK (site/posts):", fsResult);
     } else {
-      console.error("❌ Firestore FAIL:", fsRes.reason);
+      console.warn("⚠️ [POST SAVE] Firestore SDK ಸಿಗಲಿಲ್ಲ");
     }
+  } catch (err) {
+    console.error("❌ [POST SAVE] Firestore FAIL:", err);
   }
 
-  if (!redisOk && !fsOk) {
-    throw new Error("Both Redis and Firestore save failed");
+  // 2) Redis (/api/posts) - mirror / sync
+  let redisOk = false;
+  let redisResult = null;
+  try {
+    const res = await fetch("/api/posts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ posts: list }),
+      cache: "no-store"
+    });
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => "");
+      throw new Error("HTTP " + res.status + (bodyText ? " - " + bodyText : ""));
+    }
+    redisResult = await res.json();
+    redisOk = true;
+    console.log("✅ [POST SAVE] Redis OK (/api/posts):", redisResult);
+  } catch (err) {
+    console.error("❌ [POST SAVE] Redis FAIL (/api/posts):", err);
   }
 
-  const summary = {
-    ok: true,
-    count: list.length,
-    redisOk,
-    fsOk
-  };
-  console.log("📌 Post Save Summary:", summary);
-  return summary;
+  if (!fsOk && !redisOk) {
+    throw new Error("Both Firestore and Redis save failed");
+  }
+
+  return { ok: true, count: list.length, fsOk, redisOk };
 }
 
 window.hydratePostsFromApi = hydratePostsFromApi;
@@ -165,24 +177,14 @@ if (document.readyState === "loading") {
 
       const result = orig.apply(this, args);
 
-      // saveAll / saveSheet ಒಳಗೆ saveCurrentView ಅಥವಾ savePostsDirect ಈಗಾಗಲೇ ಕರೆದಿದ್ದರೆ ಡಬಲ್ POST ತಪ್ಪಿಸಲು ಚಿಕ್ಕ guard
-      if (typeof window.savePostsToApi === "function" && !window.__skipAutoRedisSync) {
-        const postList =
-          typeof getBestPostsList === "function"
-            ? getBestPostsList(args[0])
-            : (Array.isArray(args[0]) ? args[0] : (window.cachedPosts || []));
+      const postList =
+        typeof getBestPostsList === "function"
+          ? getBestPostsList(args[0])
+          : (Array.isArray(args[0]) ? args[0] : (window.cachedPosts || []));
 
-        window.__skipAutoRedisSync = true;
-        Promise.resolve(window.savePostsToApi(postList))
-          .catch((err) => {
-            console.error(fnName + " sync failed:", err);
-          })
-          .finally(() => {
-            setTimeout(() => {
-              window.__skipAutoRedisSync = false;
-            }, 300);
-          });
-      }
+      Promise.resolve(window.savePostsToApi(postList)).catch((err) => {
+        console.error("❌ [POST SAVE] " + fnName + " sync failed:", err);
+      });
       return result;
     };
 
