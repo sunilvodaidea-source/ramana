@@ -51,12 +51,32 @@ function collectPostsFromDomFallback(baseList) {
   return list;
 }
 
-async function savePostsToApi(posts) {
-  const rawList = Array.isArray(posts)
-    ? posts
-    : (window.cachedPosts || (typeof cachedPosts !== "undefined" ? cachedPosts : []));
+function getBestPostsList(explicitList) {
+  const candidates = [
+    Array.isArray(explicitList) ? explicitList : null,
+    typeof getPosts === "function" && Array.isArray(getPosts()) ? getPosts() : null,
+    Array.isArray(window.cachedPosts) ? window.cachedPosts : null,
+    typeof cachedPosts !== "undefined" && Array.isArray(cachedPosts) ? cachedPosts : null,
+    (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("posts") || "[]");
+        return Array.isArray(parsed) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    })()
+  ].filter(Boolean);
 
-  const list = collectPostsFromDomFallback(rawList);
+  // ಅತಿ ಹೆಚ್ಚು ಪೋಸ್ಟ್‌ಗಳಿರುವ array ಅನ್ನು ಆಯ್ಕೆ ಮಾಡಿ (stale empty/shorter array ತಪ್ಪಿಸಲು)
+  let best = candidates[0] || [];
+  for (const arr of candidates) {
+    if (arr.length > best.length) best = arr;
+  }
+  return collectPostsFromDomFallback(best);
+}
+
+async function savePostsToApi(posts) {
+  const list = getBestPostsList(posts);
 
   window.cachedPosts = list;
   try { cachedPosts = list; } catch (_) {}
@@ -83,30 +103,21 @@ if (document.readyState === "loading") {
 }
 
 (() => {
-  const readLocalPosts = () => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem("posts") || "[]");
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      return [];
-    }
-  };
-
   const wrapSave = (fnName) => {
     const orig = window[fnName];
     if (typeof orig !== "function" || orig.__redisWrapped) return;
 
     const wrapped = function (...args) {
-      const result = orig.apply(this, args);
-      if (typeof window.savePostsToApi === "function") {
-        const list =
-          (Array.isArray(args[0]) ? args[0] : null) ||
-          (typeof getPosts === "function" && Array.isArray(getPosts()) ? getPosts() : null) ||
-          (Array.isArray(window.cachedPosts) ? window.cachedPosts : null) ||
-          (typeof cachedPosts !== "undefined" && Array.isArray(cachedPosts) ? cachedPosts : null) ||
-          readLocalPosts();
+      // ಮೂಲ save ನಡೆಯುವ ಮುನ್ನ DOM text ಅನ್ನು local/cache ಗೆ ತರಲು ಪ್ರಯತ್ನ
+      const preList = getBestPostsList(args[0]);
+      window.cachedPosts = preList;
+      try { cachedPosts = preList; } catch (_) {}
 
-        Promise.resolve(window.savePostsToApi(list)).catch((err) => {
+      const result = orig.apply(this, args);
+
+      if (typeof window.savePostsToApi === "function") {
+        const postList = getBestPostsList(args[0]);
+        Promise.resolve(window.savePostsToApi(postList)).catch((err) => {
           console.error(fnName + " Redis sync failed:", err);
         });
       }
