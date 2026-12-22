@@ -856,11 +856,12 @@ forceNormalView();loadCornerPhoto();
 
   window.hydratePostsFromApi = hydratePostsFromApi;
 
+<script>
 let postSaveQueue = Promise.resolve();
 
 window.savePostsDirect = function(posts) {
   const list = Array.isArray(posts) ? posts : [];
-  cachedPosts = list;
+  try { cachedPosts = list; } catch (_) {}
   window.cachedPosts = list;
   try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
 
@@ -884,7 +885,6 @@ window.savePostsDirect = function(posts) {
 
   return postSaveQueue;
 };
-
 </script>
 </body>
 </html>
