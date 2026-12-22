@@ -30,7 +30,7 @@
     boxes.forEach((box, idx) => {
       const txtEl = box.querySelector(".post-text");
       const megaEl = box.querySelector("[data-mega-link], .mega-link, a[href*='mega.nz']");
-      const text = txtEl ? (txtEl.value ?? txtEl.textContent ?? "") : undefined;
+      const text = txtEl ? (txtEl.innerHTML ?? txtEl.value ?? txtEl.textContent ?? "") : undefined;
       const domMega = megaEl ? (megaEl.value ?? megaEl.href ?? megaEl.textContent ?? "").trim() : "";
 
       if (!list[idx]) {
@@ -44,7 +44,9 @@
           comments: []
         };
       } else {
-        if (typeof text === "string" && text.trim() !== "") list[idx].text = text;
+        if (typeof text === "string" && text.replace(/<[^>]*>/g, "").trim() !== "") {
+          list[idx].text = text;
+        }
         if (!list[idx].megaLink && domMega) list[idx].megaLink = domMega;
       }
     });
@@ -100,7 +102,6 @@
     const db = getFirestoreDb();
     if (!db) return null;
 
-    // Firestore 1MB document limit ತಪ್ಪಿಸಲು ದೊಡ್ಡ base64 img ಇದ್ದರೆ ಖಾಲಿ ಮಾಡುವುದು ಸುರಕ್ಷಿತ
     const safePosts = (Array.isArray(posts) ? posts : []).map((p) => ({
       img: typeof p?.img === "string" && p.img.startsWith("data:") ? "" : (p?.img || ""),
       megaLink: p?.megaLink || "",
@@ -152,8 +153,10 @@
     }
 
     const chosen = fsPosts.length > redisPosts.length ? fsPosts : (redisPosts.length ? redisPosts : fsPosts);
-    setLocalAndCache(chosen);
-    showPostsArea();
+    if (chosen.length) {
+      setLocalAndCache(chosen);
+      showPostsArea();
+    }
   }
 
   async function savePostsToApi(posts) {
