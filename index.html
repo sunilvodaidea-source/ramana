@@ -852,7 +852,7 @@ forceNormalView();loadCornerPhoto();
       throw new Error("Both Redis and Firestore save failed");
     }
     return { ok: true, count: list.length, redisOk, fsOk };
-  }
+  
 
   window.hydratePostsFromApi = hydratePostsFromApi;
 <script>
