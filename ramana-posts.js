@@ -9,7 +9,7 @@ async function hydratePostsFromApi() {
     try { cachedPosts = posts; } catch (_) {}
     try { localStorage.setItem("posts", JSON.stringify(posts)); } catch (_) {}
 
-    currentSheet = "nimma";
+    try { currentSheet = "nimma"; } catch (_) {}
     window.postsLoadedOnce = true;
     try { postsLoadedOnce = true; } catch (_) {}
 
@@ -25,10 +25,38 @@ async function hydratePostsFromApi() {
   }
 }
 
+function collectPostsFromDomFallback(baseList) {
+  const list = Array.isArray(baseList) ? baseList.map((p) => ({ ...p })) : [];
+  const boxes = document.querySelectorAll(".post-box");
+  if (!boxes.length) return list;
+
+  boxes.forEach((box, idx) => {
+    const txtEl = box.querySelector(".post-text");
+    const text = txtEl ? (txtEl.value ?? txtEl.textContent ?? "") : undefined;
+    if (!list[idx]) {
+      list[idx] = {
+        img: "",
+        megaLink: "",
+        text: text ?? "",
+        dt: new Date().toISOString(),
+        likes: 0,
+        liked: false,
+        comments: []
+      };
+    } else if (typeof text === "string" && text.trim() !== "") {
+      list[idx].text = text;
+    }
+  });
+
+  return list;
+}
+
 async function savePostsToApi(posts) {
-  const list = Array.isArray(posts)
+  const rawList = Array.isArray(posts)
     ? posts
     : (window.cachedPosts || (typeof cachedPosts !== "undefined" ? cachedPosts : []));
+
+  const list = collectPostsFromDomFallback(rawList);
 
   window.cachedPosts = list;
   try { cachedPosts = list; } catch (_) {}
@@ -44,6 +72,7 @@ async function savePostsToApi(posts) {
   if (!res.ok) throw new Error("Save failed: " + res.status);
   return await res.json();
 }
+
 window.hydratePostsFromApi = hydratePostsFromApi;
 window.savePostsToApi = savePostsToApi;
 
@@ -67,8 +96,8 @@ if (document.readyState === "loading") {
     const orig = window[fnName];
     if (typeof orig !== "function" || orig.__redisWrapped) return;
 
-    const wrapped = async function (...args) {
-      const result = await orig.apply(this, args);
+    const wrapped = function (...args) {
+      const result = orig.apply(this, args);
       if (typeof window.savePostsToApi === "function") {
         const list =
           (Array.isArray(args[0]) ? args[0] : null) ||
@@ -76,11 +105,10 @@ if (document.readyState === "loading") {
           (Array.isArray(window.cachedPosts) ? window.cachedPosts : null) ||
           (typeof cachedPosts !== "undefined" && Array.isArray(cachedPosts) ? cachedPosts : null) ||
           readLocalPosts();
-        try {
-          await window.savePostsToApi(list);
-        } catch (err) {
+
+        Promise.resolve(window.savePostsToApi(list)).catch((err) => {
           console.error(fnName + " Redis sync failed:", err);
-        }
+        });
       }
       return result;
     };
@@ -92,7 +120,6 @@ if (document.readyState === "loading") {
   const attachHooks = () => {
     wrapSave("saveAll");
     wrapSave("saveSheet");
-    wrapSave("savePostsDirect");
   };
 
   if (document.readyState === "loading") {
