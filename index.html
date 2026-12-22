@@ -395,5 +395,6 @@ function openSamparka(){ askPassword('samparka'); }
 async function googleLogin(){
 try{ var provider = new firebase.auth.GoogleAuthProvider(); await firebase.auth().signInWithPopup(provider); alert("Login Success ! Edit Open "); enableEditMode(); } catch(e){ alert("Login Error: " + e.message); }
 }
+  <script src="/ramana-posts.js" defer></script>
 </script>
 </html>
