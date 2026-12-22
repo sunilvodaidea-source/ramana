@@ -264,7 +264,20 @@ function deleteContact(){if(isEditing()){document.getElementById('contact-block'
 function focusTyping(){if(currentSheet==='samparka')return;if(currentSheet==='nimma'){let els=document.querySelectorAll('.post-text');if(els.length)els[els.length-1].focus();return;}let el=document.getElementById('sheet-text');el.focus();let r=document.createRange();r.selectNodeContents(el);r.collapse(false);let s=window.getSelection();s.removeAllRanges();s.addRange(r);el.scrollIntoView({behavior:'smooth',block:'center'});}
 let cachedPosts = [];
 function getPosts() {
-  return cachedPosts;
+  if (Array.isArray(window.cachedPosts) && window.cachedPosts.length) {
+    return window.cachedPosts;
+  }
+  if (typeof cachedPosts !== 'undefined' && Array.isArray(cachedPosts) && cachedPosts.length) {
+    return cachedPosts;
+  }
+  try {
+    const ls = JSON.parse(localStorage.getItem('posts') || '[]');
+    if (Array.isArray(ls) && ls.length) {
+      window.cachedPosts = ls;
+      return ls;
+    }
+  } catch (_) {}
+  return [];
 }
 
 async function savePosts() {
@@ -275,16 +288,14 @@ async function savePosts() {
       if (ps[i]) ps[i].text = el.innerHTML;
     });
 
-    // Local cache update
     window.cachedPosts = ps;
+    try { cachedPosts = ps; } catch (_) {}
     localStorage.setItem('posts', JSON.stringify(ps));
 
-    // 1. Master: Redis
     if (typeof window.savePostsToRedis === 'function') {
       await window.savePostsToRedis(ps);
     }
 
-    // 2. Slave: Firestore Mirror (Backup)
     savePostsDirect(ps);
   } catch (e) {
     console.warn('savePosts error:', e);
@@ -294,11 +305,10 @@ async function savePosts() {
 function savePostsDirect(posts) {
   try {
     if (typeof db === 'undefined' || !db) return;
-    if (!Array.isArray(posts)) {
-      console.warn('Firestore mirror skipped: posts is not an array');
-      return;
-    }
-    const cleanPosts = JSON.parse(JSON.stringify(posts));
+    const list = Array.isArray(posts)
+      ? posts
+      : JSON.parse(localStorage.getItem('posts') || '[]');
+    const cleanPosts = JSON.parse(JSON.stringify(list));
     db.collection('site').doc('nimma-posts').set({ posts: cleanPosts });
   } catch (e) {
     console.warn('Firestore mirror error:', e);
@@ -306,7 +316,6 @@ function savePostsDirect(posts) {
 }
 
 function loadPostsFromFirebase() {
-  // Firestore onSnapshot ಆಫ್ ಮಾಡಲಾಗಿದೆ; ಕೇವಲ Redis ನಿಂದ ಮಾತ್ರ ಲೋಡ್ ಆಗುತ್ತದೆ
   if (typeof window.loadPostsFromRedis === 'function') {
     window.loadPostsFromRedis();
   }
