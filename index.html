@@ -104,7 +104,13 @@ body.editing .del-post-photo-btn{display:inline-block}
   .comment-row{flex-direction:column}
   .comment-post-btn{width:100%}
 }
-  <script src="/ramana-posts.js"></script>
+  window.addEventListener("load", function(){
+  forceNormalView();
+  loadCornerPhoto();
+  if (typeof window.hydratePostsFromApi === "function") {
+    window.hydratePostsFromApi();
+  }
+});
 </style>
 </head>
 <body>
