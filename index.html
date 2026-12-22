@@ -854,28 +854,11 @@ forceNormalView();loadCornerPhoto();
     return { ok: true, count: list.length, redisOk, fsOk };
   
 
-  window.hydratePostsFromApi = hydratePostsFromApi;
+ window.hydratePostsFromApi = hydratePostsFromApi;
+  window.savePostsToApi = savePostsToApi;
+})();
+</script>
 
-
-<script>
-let postSaveQueue = Promise.resolve();
-
-window.savePostsDirect = function(posts) {
-  const list = Array.isArray(posts) ? posts : [];
-  try { cachedPosts = list; } catch (_) {}
-  window.cachedPosts = list;
-  try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
-
-  const snapshot = JSON.parse(JSON.stringify(list));
-
-  <script>
-let postSaveQueue = Promise.resolve();
-
-window.savePostsDirect = function(posts) {
-  const list = Array.isArray(posts) ? posts : [];
-  try { cachedPosts = list; } catch (_) {}
-  window.cachedPosts = list;
-  try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
 <script>
 let postSaveQueue = Promise.resolve();
 
@@ -908,4 +891,3 @@ window.savePostsDirect = function(posts) {
 </script>
 </body>
 </html>
-  
