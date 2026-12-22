@@ -839,49 +839,35 @@ forceNormalView();loadCornerPhoto();
   }
 
   window.hydratePostsFromApi = hydratePostsFromApi;
-  window.savePostsToApi = savePostsToApi;
-  window.savePostsToFirestore = savePostsToFirestore;
-  window.hydratePostsFromFirestore = hydratePostsFromFirestore;
+<script>
+let postSaveQueue = Promise.resolve();
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hydratePostsFromApi);
-  } else {
-    hydratePostsFromApi();
-  }
+window.savePostsDirect = function(posts) {
+  const list = Array.isArray(posts) ? posts : [];
+  cachedPosts = list;
+  window.cachedPosts = list;
+  try { localStorage.setItem("posts", JSON.stringify(list)); } catch (_) {}
 
-  const wrapSave = (fnName) => {
-    const orig = window[fnName];
-    if (typeof orig !== "function" || orig.__redisWrapped) return;
+  const snapshot = JSON.parse(JSON.stringify(list));
 
-    const wrapped = function (...args) {
-      const preList = getBestPostsList(args[0]);
-      setLocalAndCache(preList);
+  postSaveQueue = postSaveQueue
+    .catch(() => {})
+    .then(async () => {
+      if (typeof window.savePostsToApi !== "function") {
+        throw new Error("API Save function ಸಿಗಲಿಲ್ಲ");
+      }
+      await window.savePostsToApi(snapshot);
+      console.log("✅ Posts Saved (Redis + Firestore):", snapshot.length);
+      return true;
+    })
+    .catch(err => {
+      console.error("❌ Save Failed:", err);
+      alert("Post Save ಆಗಲಿಲ್ಲ: " + err.message);
+      return false;
+    });
 
-      const result = orig.apply(this, args);
-      const postList = getBestPostsList(args[0]);
-
-      Promise.resolve(window.savePostsToApi(postList)).catch((err) => {
-        console.error(fnName + " sync failed:", err);
-      });
-      return result;
-    };
-
-    wrapped.__redisWrapped = true;
-    window[fnName] = wrapped;
-  };
-
-  const attachHooks = () => {
-    wrapSave("saveAll");
-    wrapSave("saveSheet");
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", attachHooks);
-  } else {
-    attachHooks();
-  }
-  setTimeout(attachHooks, 500);
-})();
+  return postSaveQueue;
+};
 
 </script>
 </body>
