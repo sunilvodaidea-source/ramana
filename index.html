@@ -293,9 +293,13 @@ async function savePosts() {
 
 function savePostsDirect(posts) {
   try {
-    if (typeof db !== 'undefined' && db) {
-      db.collection('site').doc('nimma-posts').set({ posts: posts });
+    if (typeof db === 'undefined' || !db) return;
+    if (!Array.isArray(posts)) {
+      console.warn('Firestore mirror skipped: posts is not an array');
+      return;
     }
+    const cleanPosts = JSON.parse(JSON.stringify(posts));
+    db.collection('site').doc('nimma-posts').set({ posts: cleanPosts });
   } catch (e) {
     console.warn('Firestore mirror error:', e);
   }
