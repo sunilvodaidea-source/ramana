@@ -111,6 +111,23 @@ body.editing .del-post-photo-btn{display:inline-block}
     window.hydratePostsFromApi();
   }
 });
+    <script>
+window.askPassword = async function (targetId) {
+  const p = prompt("Admin Password :");
+  if (!p) return;
+  try {
+    if (!window.firebase || !firebase.auth) {
+      alert("Firebase Auth ಲೋಡ್ ಆಗಿಲ್ಲ. Network ನಲ್ಲಿ JS ಫೈಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.");
+      return;
+    }
+    await firebase.auth().signInWithEmailAndPassword("sunilvodaidea@gmail.com", p);
+    alert("Login Success ! ಈಗ Edit Open ");
+    if (typeof enableEditMode === "function") enableEditMode();
+  } catch (e) {
+    alert("Login Error: " + (e.code || "") + " - " + (e.message || e));
+  }
+};
+</script>
 </style>
 </head>
 <body>
