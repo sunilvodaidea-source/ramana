@@ -35,8 +35,51 @@ async function googleLogin(){if(!auth){alert('Firebase Auth ಲೋಡ್ ಆಗ�
 async function saveAll(){if(!isEditing())return;try{await savePosts();await saveSheet();localStorage.setItem('site-title',$('site-title').innerHTML);status('ಎಲ್ಲವೂ ಉಳಿಸಲಾಗಿದೆ')}catch(e){alert('Save error: '+e.message)}}async function exitEdit(){if(!isEditing())return;try{await saveAll()}finally{forceNormalView()}}async function autoLock(){if(!isEditing())return;try{await saveAll()}finally{forceNormalView()}}
 async function saveSheet(){if(!isEditing())return;localStorage.setItem('sheet-text-'+currentSheet,$('sheet-text').innerHTML);localStorage.setItem('sheet-title-'+currentSheet,$('sheet-title').textContent);$('sheet-msg').textContent='Saved';}function focusTyping(){if(currentSheet==='nimma'&&$('full-page').style.display!=='block'){document.querySelector('.post-text:last-of-type')?.focus()}else if(currentSheet!=='samparka')$('sheet-text').focus()}
 function updateGmail(){const m=$('mailInput').value.trim();$('gmailLink').href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m)+'&su=Guest%20House%20Booking'}function deleteContact(){if(isEditing()&&confirm('Contact ಅಳಿಸಬೇಕೇ?')){$('contact-block').innerHTML='<p>Contact Box Removed.</p>';saveSheet()}}
-async function loadMegaPhoto(link,img,quiet=true){try{const lib=window.mega||window.megajs;if(!lib?.File)throw Error('MEGA library ಲಭ್ಯವಿಲ್ಲ');const file=lib.File.fromURL(link);await file.loadAttributes();const data=await file.downloadBuffer();const url=URL.createObjectURL(new Blob([data],{type:file.type?.startsWith('image/')?file.type:'image/jpeg'}));if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);img.dataset.objectUrl=url;img.src=url;img.style.display='block';return true}catch(e){console.error('MEGA:',e);if(!quiet)alert('MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ: '+e.message);return false}}
-function pickCornerPhoto(){if(!isEditing())return;if(confirm('OK = Computer Photo; Cancel = MEGA Link'))$('cornerFileInput').click();else addMegaLinkCorner()}
+async function loadMegaPhoto(link, img, quiet = true) {
+  try {
+    const lib = window.mega || window.megajs;
+
+    if (!lib?.File) {
+      throw Error('MEGA library ಲಭ್ಯವಿಲ್ಲ');
+    }
+
+    const file = lib.File.fromURL(link);
+
+    await file.loadAttributes();
+
+    const data = await file.downloadBuffer();
+
+    const mime =
+      typeof file.type === 'string' &&
+      file.type.startsWith('image/')
+        ? file.type
+        : 'image/jpeg';
+
+    const url = URL.createObjectURL(
+      new Blob([data], { type: mime })
+    );
+
+    if (img.dataset.objectUrl) {
+      URL.revokeObjectURL(img.dataset.objectUrl);
+    }
+
+    img.dataset.objectUrl = url;
+    img.src = url;
+    img.style.display = 'block';
+
+    return true;
+
+  } catch (e) {
+    console.error('MEGA:', e);
+
+    if (!quiet) {
+      alert('MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ: ' + e.message);
+    }
+
+    return false;
+  }
+}
+  function pickCornerPhoto(){if(!isEditing())return;if(confirm('OK = Computer Photo; Cancel = MEGA Link'))$('cornerFileInput').click();else addMegaLinkCorner()}
 function loadCornerPhoto(){const link=localStorage.getItem('cornerMegaLink'),src=localStorage.getItem('cornerPhoto'),img=$('cornerPhoto');img.style.display='none';$('cornerPhotoEmpty').style.display='block';if(link){loadMegaPhoto(link,img);$('cornerPhotoEmpty').style.display='none'}else if(!isBadImage(src)){img.src=src;img.style.display='block';$('cornerPhotoEmpty').style.display='none'}}
 function deleteCornerPhoto(){if(!isEditing()||!confirm('Photo Delete?'))return;localStorage.removeItem('cornerMegaLink');localStorage.removeItem('cornerPhoto');loadCornerPhoto()}
 async function addMegaLinkCorner(){if(!isEditing())return;const link=prompt('Mega Link:',MY_MEGA_LINK);if(!link)return;if(await loadMegaPhoto(link,$('cornerPhoto'),false)){localStorage.setItem('cornerMegaLink',link);localStorage.removeItem('cornerPhoto');loadCornerPhoto()}}
