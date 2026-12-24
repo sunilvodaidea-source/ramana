@@ -260,7 +260,6 @@ function sanitizePosts(list) {
 }
 
 async function loadPostsFromFirebase() {
-  // 1. /ramana-posts.js ಲೋಡ್ ಆಗಿದ್ದರೆ Redis ನಿಂದ ಲೋಡ್ ಮಾಡಿ
   if (typeof window.loadPostsFromRedis === 'function') {
     try {
       await window.loadPostsFromRedis();
@@ -268,6 +267,22 @@ async function loadPostsFromFirebase() {
       console.warn('Redis load failed, trying Firestore:', e);
     }
   }
+
+  if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
+    try {
+      const doc = await db.collection('site').doc('nimma-posts').get();
+      if (doc.exists && Array.isArray(doc.data().posts) && doc.data().posts.length > 0) {
+        const clean = sanitizePosts(doc.data().posts);
+        window.cachedPosts = clean;
+        cachedPosts = clean;
+        try { localStorage.setItem('posts', JSON.stringify(clean)); } catch (_) {}
+        renderPosts();
+      }
+    } catch (e) {
+      console.warn('Firestore load failed:', e);
+    }
+  }
+}
 
   // 2. Redis ಖಾಲಿಯಾಗಿದ್ದರೆ ಅಥವಾ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲದಿದ್ದರೆ Firestore ನಿಂದ ಓದಿ
   if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
