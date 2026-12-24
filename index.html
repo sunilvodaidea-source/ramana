@@ -376,7 +376,42 @@ function exitEdit(){ try{ saveAllSilent(); stopPassTimer(); forceNormalView(); }
 function saveAllSilent(){let was=isEditing();savePosts();forceNormalView();try{localStorage.setItem('one-sheet-save',document.body.innerHTML);}catch(err){}if(was){enableEditMode();}}
 function saveAll(){let was=isEditing();savePosts();forceNormalView();try{localStorage.setItem('one-sheet-save',document.body.innerHTML);localStorage.setItem('contact-html',document.getElementById('contact-block').innerHTML);}catch(err){}if(was){enableEditMode();}}
 document.addEventListener('click',function(e){if(isEditing()){let b=e.target.closest('button');if(b&&!b.closest('#edit-bar')&&b.id!=='float-save'&&!b.classList.contains('edit-inside-btn')&&!b.classList.contains('back-btn')&&!b.classList.contains('sheet-photo-btn')&&!b.classList.contains('del-photo-btn')&&!b.classList.contains('corner-del')&&!b.classList.contains('del-post-photo-btn')&&!b.classList.contains('add-post-btn')&&!b.classList.contains('add-post-btn-bottom')&&!b.classList.contains('del-post-btn')&&!b.classList.contains('like-btn')&&!b.classList.contains('comment-btn')&&!b.classList.contains('comment-post-btn')&&!b.classList.contains('audio-btn')&&!b.classList.contains('audio-stop-btn')){e.stopPropagation();e.preventDefault();}}},true);
-forceNormalView();loadCornerPhoto();
+function sanitizePosts(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(function (p) {
+    let copy = Object.assign({}, p);
+    if (typeof copy.img === 'string' && (copy.img.startsWith('blob:') || copy.img.includes('[STRIPPED]'))) {
+      copy.img = '';
+    }
+    return copy;
+  });
+}
+
+async function loadPostsFromFirebase() {
+  if (typeof window.loadPostsFromRedis === 'function') {
+    try {
+      await window.loadPostsFromRedis();
+    } catch (e) {
+      console.warn('Redis load failed, trying Firestore:', e);
+    }
+  }
+
+  if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
+    try {
+      const doc = await db.collection('site').doc('nimma-posts').get();
+      if (doc.exists && Array.isArray(doc.data().posts) && doc.data().posts.length > 0) {
+        const clean = sanitizePosts(doc.data().posts);
+        window.cachedPosts = clean;
+        cachedPosts = clean;
+        try { localStorage.setItem('posts', JSON.stringify(clean)); } catch (_) {}
+        renderPosts();
+      }
+    } catch (e) {
+      console.warn('Firestore load failed:', e);
+    }
+  }
+}
+  forceNormalView();loadCornerPhoto();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
