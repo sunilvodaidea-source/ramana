@@ -283,6 +283,7 @@ async function loadPostsFromFirebase() {
     }
   }
 }
+let activePostAudioIndex = -1;
 
   // 2. Redis ಖಾಲಿಯಾಗಿದ್ದರೆ ಅಥವಾ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲದಿದ್ದರೆ Firestore ನಿಂದ ಓದಿ
   if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
