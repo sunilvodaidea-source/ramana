@@ -316,36 +316,42 @@ function savePostsDirect(posts) {
   }
 }
 
-function loadPostsFromFirebase() {
-  if (typeof window.loadPostsFromRedis === 'function') {
-    window.loadPostsFromRedis();
-  }
+function sanitizePosts(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(function (p) {
+    let copy = Object.assign({}, p);
+    if (typeof copy.img === 'string' && (copy.img.startsWith('blob:') || copy.img.includes('[STRIPPED]'))) {
+      copy.img = '';
+    }
+    return copy;
+  });
 }
 
-
-function renderPosts(){
-  let area=document.getElementById('posts-area');
-  if(!area)return;
-  let posts=getPosts();
-  if(currentSheet!=='nimma'){area.innerHTML='';return;}
-  if(posts.length===0){
-    cachedPosts=[{img:'',megaLink:'',text:'',dt:new Date().toISOString(),likes:0,liked:false,comments:[]}];
-    posts=cachedPosts;
-    savePostsDirect(posts);
-  }
-  area.innerHTML='';
-  posts.forEach(function(p,i){
-    let div=document.createElement('div');
-    div.className='post-box'; div.dataset.dt=p.dt; div.dataset.idx=i;
-    let commentsHtml=(p.comments||[]).map(function(c){return '<div class="comment-item">'+escapeHtml(c.text)+'<small>'+fmtDateTime(c.dt)+'</small></div>';}).join('');
-    let savedImage = p.megaLink ? '' : (p.img||'');
-    div.innerHTML='<img class="post-img" src="'+savedImage+'" style="display:'+(savedImage?'block':'none')+'" alt="Post photo"><div class="post-btns"><button class="sheet-photo-btn" type="button" onclick="pickPostPhoto('+i+')">Upload Photo</button> <button class="sheet-photo-btn" type="button" onclick="addMegaLinkPost('+i+')">🔗 Add Mega Link</button> <button class="del-post-photo-btn" type="button" onclick="deletePostPhoto('+i+')">Delete Photo</button> <button class="del-post-btn" type="button" onclick="deletePost('+i+')">Delete Post</button></div><div class="post-text" contenteditable="true">'+(p.text||'')+'</div><div class="post-date">'+fmtDateTime(p.dt)+'</div><div class="like-bar"><button class="like-btn '+(p.liked?'liked':'')+'" type="button" onclick="toggleLike('+i+',this)">'+(p.liked?'❤️ Liked':'🤍 Like')+'</button><span class="like-count">'+(p.likes||0)+' Likes</span><button class="comment-btn" type="button" onclick="focusComment('+i+')">💬 Comment ('+(p.comments||[]).length+')</button><button class="audio-btn" type="button" onclick="speakPost('+i+')">🔊 ಬರಹ ಕೇಳಿ</button><button class="audio-stop-btn" type="button" onclick="pausePostAudio()">⏸ Pause</button><button class="audio-stop-btn" type="button" onclick="stopPostAudio()">⏹ Stop</button><span class="audio-status" id="audio-status-'+i+'" aria-live="polite"></span></div><div class="comment-area"><div class="comment-list">'+commentsHtml+'</div><div class="comment-row"><input class="comment-input" id="comment-input-'+i+'" placeholder="Write a comment..." onkeydown="if(event.key===\'Enter\'){addComment('+i+')}"><button class="comment-post-btn" type="button" onclick="addComment('+i+')">Post</button></div></div>';
-    area.appendChild(div);
-    if(p.megaLink){
-      let img=div.querySelector('.post-img');
-      loadMegaPhoto(p.megaLink,img,true);
+async function loadPostsFromFirebase() {
+  // 1. /ramana-posts.js ಲೋಡ್ ಆಗಿದ್ದರೆ Redis ನಿಂದ ಲೋಡ್ ಮಾಡಿ
+  if (typeof window.loadPostsFromRedis === 'function') {
+    try {
+      await window.loadPostsFromRedis();
+    } catch (e) {
+      console.warn('Redis load failed, trying Firestore:', e);
     }
-  });
+  }
+
+  // 2. Redis ಖಾಲಿಯಾಗಿದ್ದರೆ ಅಥವಾ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲದಿದ್ದರೆ Firestore ನಿಂದ ಓದಿ
+  if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
+    try {
+      const doc = await db.collection('site').doc('nimma-posts').get();
+      if (doc.exists && Array.isArray(doc.data().posts) && doc.data().posts.length > 0) {
+        const clean = sanitizePosts(doc.data().posts);
+        window.cachedPosts = clean;
+        cachedPosts = clean;
+        try { localStorage.setItem('posts', JSON.stringify(clean)); } catch (_) {}
+        renderPosts();
+      }
+    } catch (e) {
+      console.warn('Firestore load failed:', e);
+    }
+  }
 }
 let activePostAudioIndex = -1;
 function getPostPlainText(postHtml){
