@@ -209,7 +209,10 @@ async function addMegaLinkPost(i){
   posts[i].megaLink=link;
   posts[i].img=''; // blob URL ಉಳಿಸಬೇಡಿ; MEGA ಲಿಂಕ್ ಮಾತ್ರ Firestoreನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.
   savePostsDirect(posts);
-  function renderPosts(){
+  renderPosts();
+}
+
+function renderPosts(){
   let area=document.getElementById('posts-area');
   if(!area)return;
   let posts=getPosts();
@@ -235,6 +238,7 @@ async function addMegaLinkPost(i){
     }
   });
 }
+
 function savePostsDirect(posts) {
   try {
     if (typeof db === 'undefined' || !db) return;
@@ -283,24 +287,7 @@ async function loadPostsFromFirebase() {
     }
   }
 }
-let activePostAudioIndex = -1;
 
-  // 2. Redis ಖಾಲಿಯಾಗಿದ್ದರೆ ಅಥವಾ ಇನ್ನೂ ಲೋಡ್ ಆಗಿಲ್ಲದಿದ್ದರೆ Firestore ನಿಂದ ಓದಿ
-  if (typeof db !== 'undefined' && db && (!window.cachedPosts || window.cachedPosts.length === 0)) {
-    try {
-      const doc = await db.collection('site').doc('nimma-posts').get();
-      if (doc.exists && Array.isArray(doc.data().posts) && doc.data().posts.length > 0) {
-        const clean = sanitizePosts(doc.data().posts);
-        window.cachedPosts = clean;
-        cachedPosts = clean;
-        try { localStorage.setItem('posts', JSON.stringify(clean)); } catch (_) {}
-        renderPosts();
-      }
-    } catch (e) {
-      console.warn('Firestore load failed:', e);
-    }
-  }
-}
 let activePostAudioIndex = -1;
 function getPostPlainText(postHtml){
   let holder = document.createElement('div');
