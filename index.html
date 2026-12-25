@@ -83,9 +83,16 @@ async function loadMegaPhoto(link, img, quiet = true) {
         return true;
       } catch (e) {
         console.warn(`MEGA attempt ${attempt} failed:`, e.message || e);
-        if (attempt < 3) await new Promise(r => setTimeout(r, attempt * 1200));
+        if (attempt < 3) {
+          await new Promise((resolve) => setTimeout(resolve, attempt * 1200));
+        }
       }
     }
+
+    if (!quiet) alert('MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.');
+    return false;
+  });
+}
 
     if (!quiet) alert('MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.');
     return false;
