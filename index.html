@@ -233,4 +233,35 @@ if(auth){auth.onAuthStateChanged(u=>{$('loginBtn').textContent=u?ADMIN_EMAIL:'Go
 document.addEventListener('click',e=>{if(isEditing()&&e.isTrusted)resetPassTimerOnActivity()});
 applySiteTitle(localStorage.getItem('site-title')||$('site-title').innerHTML);
 loadCornerPhoto();updateGmail();loadPostsFromFirebase();
+  (async () => {
+  console.log("🙏 ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ | FIRESTORE REPORT");
+
+  for (const name of ["posts", "nimma-posts"]) {
+    try {
+      const doc = await firebase.firestore()
+        .collection("site")
+        .doc(name)
+        .get();
+
+      if (!doc.exists) {
+        console.log(name, "Document not found");
+        continue;
+      }
+
+      const data = doc.data();
+      const posts = data.posts || [];
+      const bytes = new TextEncoder()
+        .encode(JSON.stringify(data)).length;
+
+      console.log("━━━━━━━━━━━━━━━━━━");
+      console.log("📁 DOCUMENT:", name);
+      console.log("📚 TOTAL POSTS:", posts.length);
+      console.log("💾 DATA:", (bytes / 1024).toFixed(2), "KB");
+      console.log("💾 DATA:", (bytes / 1048576).toFixed(3), "MB");
+
+    } catch (err) {
+      console.error(name, err);
+    }
+  }
+})();
 </script></body></html>
