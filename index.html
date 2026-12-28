@@ -319,40 +319,6 @@ installBtn.addEventListener('click', async () => {
   }
   deferredPrompt = null;
 });
-  <script>
-(async function redisStorageReport(){
-
-  try {
-    if(typeof window.loadPostsFromRedis !== 'function'){
-      console.warn('Redis Load Function not available');
-      return;
-    }
-
-    const posts = await window.loadPostsFromRedis();
-
-    if(!Array.isArray(posts)){
-      console.warn('Invalid Redis Data');
-      return;
-    }
-
-    const bytes = new TextEncoder()
-      .encode(JSON.stringify(posts)).length;
-
-    const kb = (bytes / 1024).toFixed(2);
-    const mb = (bytes / 1024 / 1024).toFixed(3);
-
-    console.log('━━━━━━━━━━━━━━━━━━');
-    console.log('🔴 REDIS REPORT');
-    console.log('📚 TOTAL POSTS:', posts.length);
-    console.log('💾 DATA:', kb, 'KB');
-    console.log('💾 DATA:', mb, 'MB');
-    console.log('━━━━━━━━━━━━━━━━━━');
-
-  }catch(e){
-    console.error('Redis Report Error:', e);
-  }
-
-})();
-
+  
 </script>
 </body></html>
