@@ -115,68 +115,32 @@ async function savePosts(){
 }
 
 async function loadPostsFromFirebase(){
-  let loaded=false;
- 
-  // Firestore ನಿಂದ Site Title ಓದಿ
-  if(db){
+  let loaded = false;
+
+  // Redis ನಿಂದ ಮಾತ್ರ Posts ಓದಿ
+  if(typeof window.loadPostsFromRedis === 'function'){
     try{
-      const doc=await db.collection('site')
-        .doc('nimma-posts').get();
- 
-      const data=doc.exists?(doc.data()||{}):{};
- 
-      if(typeof data.siteTitle==='string'&&data.siteTitle.trim()){
-        applySiteTitle(data.siteTitle);
-      }
- 
-      // Redis ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ಬಳಸಲು
-      window.firestoreBackupPosts=
-        Array.isArray(data.posts)?data.posts:null;
- 
-    }catch(e){
-      console.warn('Firestore load:',e);
-    }
-  }
- 
-  // Redis ನಿಂದ Posts Load ಮಾಡಿ
-  if(ENABLE_REDIS_READ &&
-     typeof window.loadPostsFromRedis==='function'){
-    try{
-      const posts=await window.loadPostsFromRedis();
- 
-      if(Array.isArray(posts)&&posts.length>0){
+      const posts = await window.loadPostsFromRedis();
+
+      if(Array.isArray(posts)){
         setPosts(posts);
-        loaded=true;
-        status('Redis ನಿಂದ Posts ಲೋಡ್ ಆಯಿತು');
+        loaded = true;
+        status('✅ Redis ನಿಂದ Posts ಲೋಡ್ ಆಯಿತು');
       }
- 
     }catch(e){
-      console.warn('Redis load:',e);
+      console.error('Redis load failed:',e);
     }
   }
- 
-  // Redis ವಿಫಲವಾದರೆ Firestore
-  if(!loaded&&Array.isArray(window.firestoreBackupPosts)){
-    setPosts(window.firestoreBackupPosts);
-    loaded=true;
-    status('Firestore ನಿಂದ Posts ಲೋಡ್ ಆಯಿತು');
-  }
- 
-  // ಕೊನೆಯ ಆಯ್ಕೆ Local Cache
+
+  // Redis ವಿಫಲವಾದರೆ ಹಳೆಯ Data overwrite ಆಗದಂತೆ ತಡೆಯಿರಿ
   if(!loaded){
-    try{
-      setPosts(JSON.parse(
-        localStorage.getItem('posts')||'[]'
-      ));
-      status('Local cache ತೋರಿಸಲಾಗುತ್ತಿದೆ');
-    }catch(e){
-      setPosts([]);
-    }
+    status('❌ Redis ಲಭ್ಯವಿಲ್ಲ. Posts Load ಆಗಿಲ್ಲ.');
+    console.warn('Redis unavailable. Firestore fallback disabled.');
+    return;
   }
- 
+
   renderPosts();
 }
-
 const fmtDateTime=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?'':x.toLocaleString('en-IN')};
 const getPostPlainText=h=>{const div=document.createElement('div');div.innerHTML=h||'';div.querySelectorAll('script,style').forEach(e=>e.remove());return div.textContent.trim()};
 function renderPosts(){const area=$('posts-area');area.replaceChildren();if(!cachedPosts.length){area.innerHTML='<p class="muted">ಇನ್ನೂ ಪೋಸ್ಟ್‌ಗಳಿಲ್ಲ.</p>';return}cachedPosts.forEach((p,i)=>{const div=document.createElement('article');div.className='card';div.innerHTML=`<img class="post-img" alt="Post photo"><div class="row"><button class="admin-only" onclick="pickPostPhoto(${i})">Upload Photo</button><button class="admin-only" onclick="addMegaLinkPost(${i})">🔗 Mega Link</button><button class="admin-only" onclick="deletePostPhoto(${i})">Delete Photo</button><button class="admin-only" onclick="deletePost(${i})">Delete Post</button></div><div class="post-text" data-index="${i}"></div><small>${esc(fmtDateTime(p.dt))}</small><div class="row"><button class="${p.liked?'liked':''}" onclick="toggleLike(${i})">${p.liked?'❤️ Liked':'♡ Like'}</button><span>${p.likes} Likes</span><button onclick="focusComment(${i})">💬 Comment (${p.comments.length})</button><button onclick="speakPost(${i})">🔊 ಬರಹ ಕೇಳಿ</button><button onclick="pausePostAudio()">⏸ Pause</button><button onclick="stopPostAudio()">⏹ Stop</button><small id="audio-status-${i}"></small></div><div class="comments"></div><div class="row"><input class="comment-input" id="comment-input-${i}" placeholder="Write a comment..."><button onclick="addComment(${i})">Post</button></div>`;const text=div.querySelector('.post-text');text.innerHTML=p.text;text.contentEditable=isEditing()?'true':'false';const img=div.querySelector('img');if(p.megaLink)loadMegaPhoto(p.megaLink,img);else if(p.img){img.src=p.img;img.style.display='block'}const comments=div.querySelector('.comments');p.comments.forEach(c=>{const item=document.createElement('div');item.className='comment';item.textContent=c.text;const sm=document.createElement('small');sm.textContent=' '+fmtDateTime(c.dt);item.appendChild(sm);comments.appendChild(item)});div.querySelector('.comment-input').addEventListener('keydown',e=>{if(e.key==='Enter')addComment(i)});area.appendChild(div)})}
