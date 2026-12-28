@@ -111,38 +111,67 @@ async function savePosts(){
 
 async function loadPostsFromFirebase(){
   let loaded=false;
+ 
+  // Firestore ನಿಂದ Site Title ಓದಿ
   if(db){
     try{
-      const doc=await db.collection('site').doc('nimma-posts').get();
+      const doc=await db.collection('site')
+        .doc('nimma-posts').get();
+ 
       const data=doc.exists?(doc.data()||{}):{};
+ 
       if(typeof data.siteTitle==='string'&&data.siteTitle.trim()){
         applySiteTitle(data.siteTitle);
       }
-      if(doc.exists&&Array.isArray(data.posts)){
-        setPosts(data.posts);
-        loaded=true;
-        
-      }
-    }catch(e){console.warn('Firestore load:',e)}
+ 
+      // Redis ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ಬಳಸಲು
+      window.firestoreBackupPosts=
+        Array.isArray(data.posts)?data.posts:null;
+ 
+    }catch(e){
+      console.warn('Firestore load:',e);
+    }
   }
-  if(!loaded&&ENABLE_REDIS_READ&&typeof window.loadPostsFromRedis==='function'){
+ 
+  // Redis ನಿಂದ Posts Load ಮಾಡಿ
+  if(ENABLE_REDIS_READ &&
+     typeof window.loadPostsFromRedis==='function'){
     try{
       const posts=await window.loadPostsFromRedis();
-      if(Array.isArray(posts)){
+ 
+      if(Array.isArray(posts)&&posts.length>0){
         setPosts(posts);
         loaded=true;
-        status('Redis ನಿಂದ ಲೋಡ್ ಆಯಿತು');
+        status('Redis ನಿಂದ Posts ಲೋಡ್ ಆಯಿತು');
       }
-    }catch(e){console.warn('Redis load:',e)}
+ 
+    }catch(e){
+      console.warn('Redis load:',e);
+    }
   }
+ 
+  // Redis ವಿಫಲವಾದರೆ Firestore
+  if(!loaded&&Array.isArray(window.firestoreBackupPosts)){
+    setPosts(window.firestoreBackupPosts);
+    loaded=true;
+    status('Firestore ನಿಂದ Posts ಲೋಡ್ ಆಯಿತು');
+  }
+ 
+  // ಕೊನೆಯ ಆಯ್ಕೆ Local Cache
   if(!loaded){
     try{
-      setPosts(JSON.parse(localStorage.getItem('posts')||'[]'));
+      setPosts(JSON.parse(
+        localStorage.getItem('posts')||'[]'
+      ));
       status('Local cache ತೋರಿಸಲಾಗುತ್ತಿದೆ');
-    }catch(e){setPosts([])}
+    }catch(e){
+      setPosts([]);
+    }
   }
+ 
   renderPosts();
 }
+✅ ಇದರಿಂದ ಏನಾಗುತ್ತದೆ?
 
 const fmtDateTime=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?'':x.toLocaleString('en-IN')};
 const getPostPlainText=h=>{const div=document.createElement('div');div.innerHTML=h||'';div.querySelectorAll('script,style').forEach(e=>e.remove());return div.textContent.trim()};
