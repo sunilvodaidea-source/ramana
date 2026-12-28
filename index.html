@@ -78,21 +78,26 @@ async function syncRedisQuietly(posts){
 }
 
 async function persistPosts(posts){
-  setPosts(posts);
   if(!isMaster()){
     status('Slave (Read-only mirror) — Master ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಬಹುದು');
-    return;
+    return false;
   }
-  let fsOk=false,redisOk=false;
-  if(db&&isAdminUser(auth?.currentUser)){
-    try{fsOk=await mirrorFirestore(cachedPosts)}
-    catch(e){console.warn('Firestore save:',e)}
+
+  if(typeof window.savePostsToRedis!=='function'){
+    status('Redis Save Function ಲಭ್ಯವಿಲ್ಲ');
+    return false;
   }
-  redisOk=await syncRedisQuietly(cachedPosts);
-  if(fsOk&&redisOk)status('Firestore + Redis ಉಳಿಸಲಾಗಿದೆ');
-  else if(fsOk)status('Firestore ಉಳಿಸಲಾಗಿದೆ');
-  else if(redisOk)status('Redis ಉಳಿಸಲಾಗಿದೆ');
-  else status('Local cache ಉಳಿಸಲಾಗಿದೆ (Admin Login / Rules ಪರಿಶೀಲಿಸಿ)');
+
+  try{
+    await window.savePostsToRedis(posts);
+    setPosts(posts);
+    status('✅ Redis ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ');
+    return true;
+  }catch(e){
+    console.error('Redis save failed:',e);
+    status('❌ Redis Save ವಿಫಲವಾಗಿದೆ');
+    return false;
+  }
 }
 
 async function savePostsDirect(posts){
