@@ -23,7 +23,7 @@
 // ===== MASTER / SLAVE & REDIS CONFIG =====
 const SITE_ROLE = 'master'; // Slave ಸೈಟ್ (ramana-maharshi.vercel.app) ಗೆ ಇದನ್ನು 'slave' ಮಾಡಿ
 const ENABLE_REDIS_READ = false; // /api/posts 404 ಸರಿಪಡಿಸಿದ ಮೇಲೆ true ಮಾಡಿ
-const ENABLE_REDIS_WRITE = false; // /api/posts 404 ಸರಿಪಡಿಸಿದ ಮೇಲೆ true ಮಾಡಿ
+const ENABLE_REDIS_WRITE = true;
 const ADMIN_EMAIL = 'sunilvodaidea@gmail.com';
 const isMaster = () => SITE_ROLE === 'master';
 if (!isMaster()) document.body.classList.add('slave');
