@@ -171,7 +171,6 @@ async function loadPostsFromFirebase(){
  
   renderPosts();
 }
-✅ ಇದರಿಂದ ಏನಾಗುತ್ತದೆ?
 
 const fmtDateTime=d=>{const x=new Date(d);return Number.isNaN(x.getTime())?'':x.toLocaleString('en-IN')};
 const getPostPlainText=h=>{const div=document.createElement('div');div.innerHTML=h||'';div.querySelectorAll('script,style').forEach(e=>e.remove());return div.textContent.trim()};
