@@ -262,7 +262,7 @@ document.addEventListener('click',e=>{if(isEditing()&&e.isTrusted)resetPassTimer
 applySiteTitle(localStorage.getItem('site-title')||$('site-title').innerHTML);
 loadCornerPhoto();updateGmail();loadPostsFromFirebase();
 (async () => {
-  console.log("🙏 ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ | FIRESTORE REPORT");
+ console.log("🙏 ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ | STORAGE REPORT");
 
   for (const name of ["posts", "nimma-posts"]) {
     try {
@@ -278,22 +278,55 @@ loadCornerPhoto();updateGmail();loadPostsFromFirebase();
 
       const data = doc.data();
       const posts = data.posts || [];
+
       const bytes = new TextEncoder()
         .encode(JSON.stringify(data)).length;
 
       console.log("━━━━━━━━━━━━━━━━━━");
-      console.log("📁 DOCUMENT:", name);
+      console.log("🔥 FIRESTORE DOCUMENT:", name);
       console.log("📚 TOTAL POSTS:", posts.length);
       console.log("💾 DATA:", (bytes / 1024).toFixed(2), "KB");
       console.log("💾 DATA:", (bytes / 1048576).toFixed(3), "MB");
 
     } catch (err) {
-      console.error(name, err);
+      console.error("Firestore Report Error:", name, err);
     }
   }
+
+  // REDIS STORAGE REPORT
+  try {
+    if (typeof window.loadPostsFromRedis === "function") {
+
+      const redisPosts = await window.loadPostsFromRedis();
+
+      if (Array.isArray(redisPosts)) {
+
+        const bytes = new TextEncoder()
+          .encode(JSON.stringify(redisPosts)).length;
+
+        console.log("━━━━━━━━━━━━━━━━━━");
+        console.log("🔴 REDIS REPORT");
+        console.log("📚 TOTAL POSTS:", redisPosts.length);
+        console.log("💾 DATA:", (bytes / 1024).toFixed(2), "KB");
+        console.log("💾 DATA:", (bytes / 1048576).toFixed(3), "MB");
+        console.log("━━━━━━━━━━━━━━━━━━");
+
+      }
+    } else {
+      console.warn("Redis Load Function not available");
+    }
+
+  } catch (err) {
+    console.error("Redis Report Error:", err);
+  }
+
 })();
-</script><button id="installAppBtn" style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:999;background:#00c853;color:#fff;border:0;border-radius:999px;padding:12px 24px;font-weight:bold;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;">
-  📲 App ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ
+</script>
+
+<!-- APP INSTALL BUTTON -->
+<button id="installAppBtn"
+style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:999;background:#00c853;color:#fff;border:0;border-radius:999px;padding:12px 24px;font-weight:bold;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;">
+  📲 App ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ
 </button>
 
 <script>
@@ -312,13 +345,18 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 installBtn.addEventListener('click', async () => {
   if (!deferredPrompt) return;
+
   deferredPrompt.prompt();
+
   const { outcome } = await deferredPrompt.userChoice;
+
   if (outcome === 'accepted') {
     installBtn.style.display = 'none';
   }
+
   deferredPrompt = null;
 });
-  
 </script>
-</body></html>
+
+</body>
+</html>
